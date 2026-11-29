@@ -1,0 +1,133 @@
+using BepInEx.Configuration;
+using COM3D2.MotionTimelineEditor;
+using UnityEngine;
+
+namespace CRC3D3.FieldTweaks
+{
+    internal sealed class Settings
+    {
+        public const string DefaultToggleKey = "Alt+F";
+        public const float GrazingFadeEndMin = 0.02f;
+        public const float GrazingFadeEndMax = 0.5f;
+        public const float SeaCausticStrengthDefault = 0.1f;
+        public const float SeaCausticStrengthMax = 1f;
+        public const float SeaCausticDistanceDefault = 60f;
+        public const float SeaCausticDistanceMin = 10f;
+        public const float SeaCausticDistanceMax = 300f;
+        public const float SeaNightGlowDefault = 0.5f;
+        public const float SeaNightGlowMax = 1f;
+        public const float SeaCausticScaleDefault = 3f;
+        public const float SeaCausticScaleMin = 0.5f;
+        public const float SeaCausticScaleMax = 10f;
+        public const float SeaCausticFocusDefault = 0.8f;
+        public const float SeaCausticFocusMin = 0.1f;
+        public const float SeaCausticFocusMax = 2f;
+
+        public readonly ConfigEntry<bool> Enabled;
+        public readonly ConfigEntry<string> DisabledMaterials;
+        public readonly ConfigEntry<float> ScanInterval;
+        public readonly ConfigEntry<float> RescanInterval;
+        public readonly ConfigEntry<int> AnisoLevel;
+        public readonly ConfigEntry<bool> Compress;
+        public readonly ConfigEntry<string> ToggleKey;
+        public readonly ConfigEntry<float> UIScale;
+        public readonly ConfigEntry<int> WindowX;
+        public readonly ConfigEntry<int> WindowY;
+        public readonly ConfigEntry<int> WindowWidth;
+        public readonly ConfigEntry<int> WindowHeight;
+        public readonly ConfigEntry<bool> GrazingFadeEnabled;
+        public readonly ConfigEntry<float> GrazingFadeEnd;
+        public readonly ConfigEntry<float> GrazingFadeStart;
+        public readonly ConfigEntry<bool> SeaEnabled;
+        public readonly ConfigEntry<float> SeaCausticStrength;
+        public readonly ConfigEntry<float> SeaCausticDistance;
+        public readonly ConfigEntry<float> SeaNightGlow;
+        public readonly ConfigEntry<float> SeaCausticScale;
+        public readonly ConfigEntry<float> SeaCausticFocus;
+        public readonly ConfigEntry<bool> TwilightEnabled;
+        public readonly ConfigEntry<Color> TwilightSkyTopColor;
+        public readonly ConfigEntry<Color> TwilightSkyHorizonColor;
+        public readonly ConfigEntry<Color> TwilightSeaColor;
+
+        private readonly ConfigFile _config;
+
+        public Settings(ConfigFile config)
+        {
+            Enabled = config.Bind("General", "Enabled", true, "テクスチャの差し替えを有効にします。無効にすると元のテクスチャへ戻します。");
+            DisabledMaterials = config.Bind("General", "DisabledMaterials", "",
+                $"差し替えを止めるマテリアル名。複数あるときは {DisabledMaterialList.Separator} で区切ります。ウィンドウのチェックを外すとここに入ります。");
+            ScanInterval = config.Bind("General", "ScanInterval", 3f,
+                new ConfigDescription("差し替えていないテクスチャや、重ねていない海が残っているときに探す間隔（秒）。", new AcceptableValueRange<float>(0.5f, 60f)));
+            RescanInterval = config.Bind("General", "RescanInterval", 30f,
+                new ConfigDescription("すべて差し替え済みのときに、後から読み込まれた同名のマテリアルを探し直す間隔（秒）。", new AcceptableValueRange<float>(5f, 600f)));
+            AnisoLevel = config.Bind("Texture", "AnisoLevel", 16,
+                new ConfigDescription("差し替えたテクスチャの異方性フィルタの強さ。大きいほど斜めから見た地面がぼやけにくい。次に読み込むテクスチャから効きます。",
+                    new AcceptableValueRange<int>(1, 16)));
+            Compress = config.Bind("Texture", "Compress", true,
+                "差し替えたテクスチャを圧縮してビデオメモリを節約します。次に読み込むテクスチャから効きます。");
+            ToggleKey = config.Bind("Window", "ToggleKey", DefaultToggleKey,
+                "ウィンドウを開閉するキー。Ctrl・Shift・Alt と Unity の KeyCode 名を + でつなぎます（例: Alt+F、Ctrl+Shift+F5）。読めない値や修飾キーだけの値は既定のキーになります。");
+            UIScale = config.Bind("Window", "UIScale", 1f,
+                new ConfigDescription("ウィンドウの表示倍率。", new AcceptableValueRange<float>(GUIScale.MinScale, GUIScale.MaxScale)));
+            WindowX = config.Bind("Window", "X", -1, "ウィンドウの位置（左）。負の値なら画面の右寄せで開きます。");
+            WindowY = config.Bind("Window", "Y", -1, "ウィンドウの位置（上）。負の値なら画面の右寄せで開きます。");
+            WindowWidth = config.Bind("Window", "Width", 320, "ウィンドウの幅。");
+            WindowHeight = config.Bind("Window", "Height", 400, "ウィンドウの高さ。");
+            GrazingFadeEnabled = config.Bind("Shadow", "GrazingFadeEnabled", true,
+                "光とほぼ平行な面で、メインライトの影を全影へ寄せて縞を消します。");
+            GrazingFadeEnd = config.Bind("Shadow", "GrazingFadeEnd", GrazingFadeRange.DefaultEnd,
+                new ConfigDescription("面の法線と光の向きの内積がこの値より大きい面は変えません（0.15 は約 9°）。",
+                    new AcceptableValueRange<float>(GrazingFadeEndMin, GrazingFadeEndMax)));
+            GrazingFadeStart = config.Bind("Shadow", "GrazingFadeStart", GrazingFadeRange.DefaultStart,
+                new ConfigDescription("面の法線と光の向きの内積がこの値以下の面は全影にします。GrazingFadeEnd 以上にすると、GrazingFadeEnd は自動で少し上へずらします。",
+                    new AcceptableValueRange<float>(-1f, 0.4f)));
+            SeaEnabled = config.Bind("Sea", "Enabled", true,
+                "島の海面に、波の陰影・空の映り込み・光の照り返し・白波・海底の光の網目を重ねます。");
+            SeaCausticStrength = config.Bind("Sea", "CausticStrength", SeaCausticStrengthDefault,
+                new ConfigDescription("近くの海底に落ちる光の網目の明るさ。0 で消えます。",
+                    new AcceptableValueRange<float>(0f, SeaCausticStrengthMax)));
+            SeaCausticDistance = config.Bind("Sea", "CausticDistance", SeaCausticDistanceDefault,
+                new ConfigDescription("光の網目が消える距離（m）。カメラから離れるほど薄くなります。",
+                    new AcceptableValueRange<float>(SeaCausticDistanceMin, SeaCausticDistanceMax)));
+            SeaNightGlow = config.Bind("Sea", "NightGlow", SeaNightGlowDefault,
+                new ConfigDescription("夜の海に足す光の明るさ。波の映り込みと、所々で光る波頭・光の網目に効きます。0 で消えます。",
+                    new AcceptableValueRange<float>(0f, SeaNightGlowMax)));
+            SeaCausticScale = config.Bind("Sea", "CausticScale", SeaCausticScaleDefault,
+                new ConfigDescription("光の網目の細かさ。大きいほど網目が小さくなります。",
+                    new AcceptableValueRange<float>(SeaCausticScaleMin, SeaCausticScaleMax)));
+            SeaCausticFocus = config.Bind("Sea", "CausticFocus", SeaCausticFocusDefault,
+                new ConfigDescription("光を集める強さ。小さいとぼんやりした斑になり、大きいと線が増えて細くなります。",
+                    new AcceptableValueRange<float>(SeaCausticFocusMin, SeaCausticFocusMax)));
+            TwilightEnabled = config.Bind("Twilight", "Enabled", true,
+                "朝夕（7 時・17 時ごろ）の空と海が、夕焼けの橙と昼の水色の間で緑に濁らないよう、間の色を足します。");
+            TwilightSkyTopColor = config.Bind("Twilight", "SkyTopColor", new Color(0.55f, 0.62f, 0.85f),
+                "朝夕の空の、真上の色。");
+            TwilightSkyHorizonColor = config.Bind("Twilight", "SkyHorizonColor", new Color(0.95f, 0.80f, 0.70f),
+                "朝夕の空の、地平の色。");
+            TwilightSeaColor = config.Bind("Twilight", "SeaColor", new Color(0.3f, 0.5f, 1f),
+                "朝夕の海の昼側の色味。昼と夕方が混ざるほど、海の昼の色味をこの色へ寄せます。");
+            _config = config;
+        }
+
+        /// <summary>
+        /// ウィンドウの位置と大きさを、設定ファイルへ 1 回の書き出しで保存する
+        /// </summary>
+        public void SaveWindowPlacement(int x, int y, int width, int height)
+        {
+            var saveOnConfigSet = _config.SaveOnConfigSet;
+            _config.SaveOnConfigSet = false;
+            try
+            {
+                WindowX.Value = x;
+                WindowY.Value = y;
+                WindowWidth.Value = width;
+                WindowHeight.Value = height;
+            }
+            finally
+            {
+                _config.SaveOnConfigSet = saveOnConfigSet;
+            }
+            _config.Save();
+        }
+    }
+}

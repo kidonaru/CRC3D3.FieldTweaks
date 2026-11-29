@@ -1,0 +1,294 @@
+using COM3D2.MotionTimelineEditor;
+using UnityEngine;
+
+namespace CRC3D3.FieldTweaks
+{
+    /// <summary>
+    /// 差し替え対象のマテリアルを一覧し、全体とマテリアルごとの有効・無効を切り替えるウィンドウ
+    /// </summary>
+    internal sealed class MainWindow : DockableWindowBase
+    {
+        private const int WindowId = 815378;
+        private const int MinContentWidth = 260;
+        private const int MinContentHeight = 360;
+        private const int InitialRightMargin = 30;
+        private const int InitialTop = 100;
+
+        private const float RowHeight = 20f;
+        private const float EnabledToggleWidth = 60f;
+        private const float AllButtonWidth = 75f;
+        private const float AppliedCountWidth = 50f;
+        private const float ScrollBarWidth = 20f;
+        private const float GrazingFadeLabelWidth = 40f;
+        private const float GrazingFadeEndStep = 0.01f;
+        private const float SeaCausticLabelWidth = 60f;
+        private const float SeaCausticStrengthStep = 0.01f;
+        private const float SeaCausticDistanceStep = 10f;
+        private const float SeaCausticScaleStep = 0.1f;
+        private const float SeaNightGlowStep = 0.01f;
+        private const float SeaCausticFocusStep = 0.05f;
+
+        private readonly Plugin _plugin;
+        private readonly Settings _settings;
+        private readonly TextureReplacer _replacer;
+        private readonly GUIView _rootView = new GUIView();
+        private readonly GUIView _contentView = new GUIView();
+        private RectInt? _unsavedPlacement;
+
+        public MainWindow(Plugin plugin, Settings settings, TextureReplacer replacer)
+        {
+            _plugin = plugin;
+            _settings = settings;
+            _replacer = replacer;
+        }
+
+        protected override int windowId => WindowId;
+        protected override string windowTitle => "FieldTweaks " + MyPluginInfo.PLUGIN_VERSION;
+        // 倍率に関係なく同じ値にする形は採らない。窓の中身は倍率で割った大きさで描かれるので、倍率を上げるとボタンが窓からはみ出す
+        protected override int minWidth => Mathf.CeilToInt(MinContentWidth * GUIScale.scale);
+        protected override int minHeight => Mathf.CeilToInt(MinContentHeight * GUIScale.scale);
+
+        public override void Init()
+        {
+            base.Init();
+            InitView();
+        }
+
+        public override void Update()
+        {
+            base.Update();
+            // リサイズのときの下限だけに任せる形は採らない。設定で倍率を上げたときに、窓が下限より小さいまま残る
+            var rect = windowRect;
+            if (rect.width < minWidth || rect.height < minHeight)
+            {
+                rect.width = Mathf.Max(rect.width, minWidth);
+                rect.height = Mathf.Max(rect.height, minHeight);
+                // 左上を動かさずに広げる形は採らない。画面の右寄せで開いた窓が、広がった分だけ画面の外へ出る
+                rect.x = Mathf.Max(Mathf.Min(rect.x, Screen.width - rect.width), 0f);
+                rect.y = Mathf.Max(Mathf.Min(rect.y, Screen.height - rect.height), 0f);
+                windowRect = rect;
+            }
+            if (!Input.GetMouseButton(0))
+                SavePlacement();
+        }
+
+        public override void OnLoad()
+        {
+            isShowWnd = true;
+            base.OnLoad();
+        }
+
+        public override void OnScreenSizeChanged()
+        {
+            // 位置だけを画面内へ寄せる形は採らない。画面が窓より小さくなったときに、窓の端が画面の外に残る
+            var rect = windowRect;
+            rect.width = Mathf.Max(Mathf.Min(rect.width, Screen.width), minWidth);
+            rect.height = Mathf.Max(Mathf.Min(rect.height, Screen.height), minHeight);
+            windowRect = rect;
+
+            base.OnScreenSizeChanged();
+        }
+
+        public override void Close()
+        {
+            base.Close();
+            SavePlacement();
+
+            // 無条件に false を入れる形は採らない。プラグインが閉じる途中でここへ来たときに、閉じる処理へもう一度入る
+            if (_plugin.IsWindowShown)
+                _plugin.IsWindowShown = false;
+        }
+
+        protected override void LoadPlacement(out int x, out int y, out int width, out int height)
+        {
+            width = Mathf.Min(_settings.WindowWidth.Value, Screen.width);
+            height = Mathf.Min(_settings.WindowHeight.Value, Screen.height);
+            x = _settings.WindowX.Value;
+            y = _settings.WindowY.Value;
+
+            // 基底に任せて中央へ出す形は採らない。開いた直後に、見たい地面がウィンドウで隠れる
+            if (x < 0 || y < 0)
+            {
+                x = Mathf.Max(Screen.width - width - InitialRightMargin, 0);
+                y = InitialTop;
+            }
+        }
+
+        protected override void StorePlacement(int x, int y, int width, int height)
+        {
+            // ここで設定へ書く形は採らない。ドラッグ中は毎フレーム呼ばれ、そのたびに設定ファイルを書き出すことになる
+            _unsavedPlacement = new RectInt(x, y, width, height);
+        }
+
+        protected override void OnSizeChanged(int width, int height)
+        {
+            InitView();
+        }
+
+        protected override void DrawContent()
+        {
+            _rootView.ResetLayout();
+            var view = _contentView;
+            view.ResetLayout();
+
+            view.DrawToggle("かすめ角の影を弱める", _settings.GrazingFadeEnabled.Value, -1, RowHeight,
+                value => _settings.GrazingFadeEnabled.Value = value);
+            view.DrawSliderValue(new GUIView.SliderOption
+            {
+                label = "幅",
+                labelWidth = GrazingFadeLabelWidth,
+                width = -1,
+                fieldType = FloatFieldType.F3,
+                min = Settings.GrazingFadeEndMin,
+                max = Settings.GrazingFadeEndMax,
+                snapStep = GrazingFadeEndStep,
+                defaultValue = GrazingFadeRange.DefaultEnd,
+                value = _settings.GrazingFadeEnd.Value,
+                onChanged = value => _settings.GrazingFadeEnd.Value = value,
+                tooltip = "面の法線と光の向きの内積がこの値より大きい面は変えません",
+            });
+            view.DrawToggle("朝夕の空と海の緑を消す", _settings.TwilightEnabled.Value, -1, RowHeight,
+                value => _settings.TwilightEnabled.Value = value);
+            view.DrawToggle("海面に波を重ねる", _settings.SeaEnabled.Value, -1, RowHeight,
+                value => _settings.SeaEnabled.Value = value);
+            view.DrawSliderValue(new GUIView.SliderOption
+            {
+                label = "光の網目",
+                labelWidth = SeaCausticLabelWidth,
+                width = -1,
+                fieldType = FloatFieldType.F3,
+                min = 0f,
+                max = Settings.SeaCausticStrengthMax,
+                snapStep = SeaCausticStrengthStep,
+                defaultValue = Settings.SeaCausticStrengthDefault,
+                value = _settings.SeaCausticStrength.Value,
+                onChanged = value => _settings.SeaCausticStrength.Value = value,
+                tooltip = "近くの海底に落ちる光の網目の明るさ。0 で消えます",
+            });
+            view.DrawSliderValue(new GUIView.SliderOption
+            {
+                label = "距離",
+                labelWidth = SeaCausticLabelWidth,
+                width = -1,
+                fieldType = FloatFieldType.Int,
+                min = Settings.SeaCausticDistanceMin,
+                max = Settings.SeaCausticDistanceMax,
+                snapStep = SeaCausticDistanceStep,
+                defaultValue = Settings.SeaCausticDistanceDefault,
+                value = _settings.SeaCausticDistance.Value,
+                onChanged = value => _settings.SeaCausticDistance.Value = value,
+                tooltip = "光の網目が消える距離（m）",
+            });
+            view.DrawSliderValue(new GUIView.SliderOption
+            {
+                label = "細かさ",
+                labelWidth = SeaCausticLabelWidth,
+                width = -1,
+                fieldType = FloatFieldType.F3,
+                min = Settings.SeaCausticScaleMin,
+                max = Settings.SeaCausticScaleMax,
+                snapStep = SeaCausticScaleStep,
+                defaultValue = Settings.SeaCausticScaleDefault,
+                value = _settings.SeaCausticScale.Value,
+                onChanged = value => _settings.SeaCausticScale.Value = value,
+                tooltip = "大きいほど網目が小さくなります",
+            });
+            view.DrawSliderValue(new GUIView.SliderOption
+            {
+                label = "集光",
+                labelWidth = SeaCausticLabelWidth,
+                width = -1,
+                fieldType = FloatFieldType.F3,
+                min = Settings.SeaCausticFocusMin,
+                max = Settings.SeaCausticFocusMax,
+                snapStep = SeaCausticFocusStep,
+                defaultValue = Settings.SeaCausticFocusDefault,
+                value = _settings.SeaCausticFocus.Value,
+                onChanged = value => _settings.SeaCausticFocus.Value = value,
+                tooltip = "小さいとぼんやりした斑になり、大きいと線が増えて細くなります",
+            });
+            view.DrawSliderValue(new GUIView.SliderOption
+            {
+                label = "夜の光",
+                labelWidth = SeaCausticLabelWidth,
+                width = -1,
+                fieldType = FloatFieldType.F3,
+                min = 0f,
+                max = Settings.SeaNightGlowMax,
+                snapStep = SeaNightGlowStep,
+                defaultValue = Settings.SeaNightGlowDefault,
+                value = _settings.SeaNightGlow.Value,
+                onChanged = value => _settings.SeaNightGlow.Value = value,
+                tooltip = "夜の海に足す光の明るさ。0 で消えます",
+            });
+            view.DrawHorizontalLine(Color.gray);
+            view.AddSpace(5);
+
+            view.BeginHorizontal();
+            {
+                view.DrawToggle("有効", _settings.Enabled.Value, EnabledToggleWidth, RowHeight,
+                    value => _settings.Enabled.Value = value);
+
+                var buttonsX = view.viewRect.width - (AllButtonWidth + view.margin) * 2;
+                view.currentPos.x = Mathf.Max(view.currentPos.x, buttonsX);
+                if (view.DrawButton("すべてON", AllButtonWidth, RowHeight))
+                    _replacer.SetAllMaterialsEnabled(true);
+                if (view.DrawButton("すべてOFF", AllButtonWidth, RowHeight))
+                    _replacer.SetAllMaterialsEnabled(false);
+            }
+            view.EndLayout();
+
+            view.DrawHorizontalLine(Color.gray);
+            view.AddSpace(5);
+
+            var materialNames = _replacer.MaterialNames;
+            if (materialNames.Count == 0)
+            {
+                view.DrawLabel("Textures フォルダに PNG がありません", -1, RowHeight, textColor: Color.gray);
+                return;
+            }
+
+            var scrollHeight = view.viewRect.height - view.currentPos.y - 5;
+            view.BeginScrollView(-1, scrollHeight, GUIView.AutoScrollViewRect, false, true);
+            {
+                foreach (var materialName in materialNames)
+                    DrawMaterialRow(view, materialName);
+            }
+            view.EndScrollView();
+        }
+
+        private void DrawMaterialRow(GUIView view, string materialName)
+        {
+            view.BeginHorizontal();
+            {
+                var countX = view.viewRect.width - ScrollBarWidth - AppliedCountWidth;
+                view.DrawToggle(materialName, _replacer.IsMaterialEnabled(materialName), countX - view.margin * 2, RowHeight,
+                    value => _replacer.SetMaterialEnabled(materialName, value));
+
+                view.currentPos.x = countX;
+                var appliedCount = _replacer.GetAppliedCount(materialName);
+                if (appliedCount > 0)
+                    view.DrawLabel(appliedCount + " 件", AppliedCountWidth, RowHeight);
+                else
+                    view.DrawLabel("-", AppliedCountWidth, RowHeight, textColor: Color.gray);
+            }
+            view.EndLayout();
+        }
+
+        private void InitView()
+        {
+            _rootView.Init(localWindowRect);
+            _contentView.parent = _rootView;
+            _contentView.Init(contentRect);
+        }
+
+        private void SavePlacement()
+        {
+            if (!_unsavedPlacement.HasValue)
+                return;
+            var placement = _unsavedPlacement.Value;
+            _unsavedPlacement = null;
+            _settings.SaveWindowPlacement(placement.x, placement.y, placement.width, placement.height);
+        }
+    }
+}
