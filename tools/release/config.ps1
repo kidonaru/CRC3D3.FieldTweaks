@@ -21,3 +21,5 @@ $RequiredPaths = @(
     'Textures\crc_SquarePark_001.png',
     'Shaders\crcfieldtweaks'
 )
+# Release Note から張るドキュメントサイトのページ
+$DocsUrl = 'https://kidonaru.github.io/CRC3D3.Docs/plugins/field-tweaks'
