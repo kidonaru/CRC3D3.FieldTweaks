@@ -130,8 +130,10 @@ Shader "CRC3D3/FieldTweaks/Sea"
             #define WAVE_HEIGHT_MAX (WAVE_AMP_0 + WAVE_AMP_1 + WAVE_AMP_2 + WAVE_AMP_3 + WAVE_AMP_4 + WAVE_AMP_5)
             // 水面を真上から見たときの反射率
             #define FRESNEL_F0 0.02
-            // 傾きを差分で取る幅の下限 (m)。最も細かい段の波長より短くする
-            #define SLOPE_EPS_MIN 0.03
+            // 波の並びを歪めるノイズの周波数 (_SeaWaveScale を 1 とする)
+            #define WAVE_WARP_FREQ 0.4
+            // 波の並びを歪める量 (_SeaWaveScale の逆数、つまり最も長い帯のセル幅を 1 とする)
+            #define WAVE_WARP_AMP 1.2
             // 値ノイズの傾きの二乗平均平方根 (1 セルあたり)
             #define NOISE_SLOPE_RMS 0.6
             // 画素が奥行き方向に伸びた範囲を、何点まで並べて平均するか
@@ -228,27 +230,57 @@ Shader "CRC3D3/FieldTweaks/Sea"
                 return lerp(lerp(a, b, u.x), lerp(c, d, u.x), u.y);
             }
 
+            // Noise と同じ値と、その傾き。x: 値、yz: p の x・y で微分した傾き
+            float3 NoiseGrad(float2 p)
+            {
+                float2 i = floor(p);
+                float2 f = p - i;
+                float2 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+                float2 du = 30.0 * f * f * (f * (f - 2.0) + 1.0);
+                float a = Hash(i);
+                float b = Hash(i + float2(1.0, 0.0));
+                float c = Hash(i + float2(0.0, 1.0));
+                float d = Hash(i + float2(1.0, 1.0));
+                float k = a - b - c + d;
+                return float3(
+                    a + (b - a) * u.x + (c - a) * u.y + k * u.x * u.y,
+                    du * float2(b - a + k * u.y, c - a + k * u.x));
+            }
+
             // 画素 1 つが波長より大きくなる帯は消す (ちらつき防止)。footprint は画素 1 つが覆う水面の長さ (m)
             float BandWeight(float frequency, float footprint)
             {
                 return saturate(1.5 - footprint * frequency * 3.0);
             }
 
-            float WaveHeight(float2 p, float t, float footprint)
+            // 波の高さと、その水面の x・z 方向の傾き。x: 高さ、yz: 傾き
+            float3 WaveHeightGrad(float2 p, float t, float footprint)
             {
                 float s = _SeaWaveScale;
-                float2 warp = float2(Noise(p * s * 0.4 + t * 0.021), Noise(p * s * 0.4 + 31.7 - t * 0.017)) - 0.5;
-                p += warp * (1.2 / s);
+                float3 warpX = NoiseGrad(p * (s * WAVE_WARP_FREQ) + t * 0.021);
+                float3 warpY = NoiseGrad(p * (s * WAVE_WARP_FREQ) + 31.7 - t * 0.017);
+                p += (float2(warpX.x, warpY.x) - 0.5) * (WAVE_WARP_AMP / s);
                 // 等方のノイズは採らない。上から見ると波ではなく大理石の模様に見える
-                p = float2(dot(p, _SeaWind.xy), dot(p, float2(-_SeaWind.y, _SeaWind.x)) * _SeaWind.z);
+                float2 across = float2(-_SeaWind.y, _SeaWind.x);
+                p = float2(dot(p, _SeaWind.xy), dot(p, across) * _SeaWind.z);
 
-                float h = 0.0;
+                float3 h = 0.0;
                 for (int band = 0; band < WAVE_BANDS; band++)
                 {
                     float freq = s * WAVE_FREQ[band];
-                    h += Noise(p * freq + t * WAVE_DRIFT[band]) * WAVE_AMP[band] * BandWeight(freq, footprint);
+                    float weight = BandWeight(freq, footprint);
+                    // 重みが 0 の帯以降も評価する形は採らない。帯は周波数の昇順なので、以降の重みもすべて 0 になる
+                    if (weight <= 0.0)
+                        break;
+                    float3 n = NoiseGrad(p * freq + t * WAVE_DRIFT[band]);
+                    h += float3(n.x, n.yz * freq) * (WAVE_AMP[band] * weight);
                 }
-                return h;
+                // 高さを少しずらして 3 回引き、差分で傾きを取る形は採らない。ノイズの計算が 3 倍になり、海を重ねた分の負荷の大半を占める
+                float2 g = h.y * _SeaWind.xy + h.z * _SeaWind.z * across;
+                float warpGain = WAVE_WARP_AMP * WAVE_WARP_FREQ;
+                return float3(h.x,
+                    g.x * (1.0 + warpGain * warpX.y) + g.y * warpGain * warpY.y,
+                    g.x * warpGain * warpX.z + g.y * (1.0 + warpGain * warpY.z));
             }
 
             // 波の高さの傾きの分散 (高さの単位/m の二乗)。x: 残した帯の分、y: 消した帯の分
@@ -276,8 +308,8 @@ Shader "CRC3D3/FieldTweaks/Sea"
                 return lerp(0.5, Noise(p * s + t * float2(0.03, 0.01)), weight);
             }
 
-            // 画素が覆う水面を major の向きに taps 点並べて平均した値。xyz: 波の高さと x・z 方向に eps ずらした高さ、w: うねりの高さ
-            float4 FilteredWave(float2 p, float t, float2 major, int taps, float footprint, float eps)
+            // 画素が覆う水面を major の向きに taps 点並べて平均した値。x: 波の高さ、yz: 波の x・z 方向の傾き、w: うねりの高さ
+            float4 FilteredWave(float2 p, float t, float2 major, int taps, float footprint)
             {
                 float4 sum = 0.0;
                 [loop]
@@ -286,9 +318,7 @@ Shader "CRC3D3/FieldTweaks/Sea"
                     if (k >= taps)
                         break;
                     float2 q = p + major * ((k + 0.5) / taps - 0.5);
-                    sum.x += WaveHeight(q, t, footprint);
-                    sum.y += WaveHeight(q + float2(eps, 0.0), t, footprint);
-                    sum.z += WaveHeight(q + float2(0.0, eps), t, footprint);
+                    sum.xyz += WaveHeightGrad(q, t, footprint);
                     sum.w += SwellHeight(q, t, footprint);
                 }
                 return sum / taps;
@@ -357,14 +387,13 @@ Shader "CRC3D3/FieldTweaks/Sea"
                 float footprint = max(minorLen, majorLen / taps);
                 float detail = saturate(1.0 - dist / _SeaDetailFar);
 
-                float eps = max(SLOPE_EPS_MIN, footprint);
-                float4 wave = FilteredWave(p, t, major, taps, footprint, eps);
+                float4 wave = FilteredWave(p, t, major, taps, footprint);
                 float h = wave.x;
                 float slopeScale = _SeaWaveHeight / _SeaWaveScale * 0.07 * detail;
                 float2 variance = SlopeVariance(footprint);
                 // 残した帯の傾きをそのまま使う形は採らない。遠くほど傾きが弱まり、波があっても平らに見える
                 float farBoost = min(sqrt((variance.x + variance.y) / max(variance.x, 1e-6)), _SeaFarBoostMax);
-                float2 slope = float2(wave.y - h, wave.z - h) / eps * slopeScale * farBoost;
+                float2 slope = wave.yz * slopeScale * farBoost;
                 float3 normal = normalize(float3(-slope.x, 1.0, -slope.y));
                 float lostVariance = max(variance.x + variance.y - variance.x * farBoost * farBoost, 0.0) * slopeScale * slopeScale;
 
