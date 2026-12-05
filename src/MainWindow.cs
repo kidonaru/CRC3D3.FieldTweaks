@@ -28,6 +28,10 @@ namespace CRC3D3.FieldTweaks
         private const float SeaCausticFocusStep = 0.05f;
         private const float LightmapLabelWidth = 80f;
         private const float LightmapStep = 0.01f;
+        private const float TimeLabelWidth = 40f;
+        private const float TimeStep = 0.05f;
+        private const float HoursPerDay = 24f;
+        private const float DebugDefaultTime = 12f;
         private const float SectionSpace = 6f;
         private static readonly Color SectionColor = Color.white;
         private static GUIStyle _sectionStyle;
@@ -284,6 +288,9 @@ namespace CRC3D3.FieldTweaks
             foreach (var materialName in materialNames)
                 DrawMaterialRow(view, materialName);
 
+            DrawSection(view, "デバッグ");
+            DrawTimeDebug(view);
+
             // 無効のまま次のフレームへ持ち越す形は採らない。スクロールバーまで操作できなくなる
             view.SetEnabled(true);
             view.EndScrollView();
@@ -339,6 +346,37 @@ namespace CRC3D3.FieldTweaks
                 value = brightness.Value,
                 onChanged = value => brightness.Value = value,
                 tooltip = timeName + "のライトマップの明るさ。1 でゲームのままです",
+            });
+        }
+
+        private static void DrawTimeDebug(GUIView view)
+        {
+            var gameManager = GameMain.GameManager;
+            var cycle = gameManager != null ? gameManager.dayNightCycle : null;
+            if (cycle == null)
+            {
+                view.DrawLabel("昼夜の切り替えがありません", -1, RowHeight, textColor: Color.gray);
+                return;
+            }
+
+            // 固定の状態を設定に保存する形は採らない。次に起動したときも時刻が止まったままになり、ゲームの時計とずれる
+            var isFixed = !cycle.isSynchroWithGameTime;
+            view.DrawToggle("時刻を固定する", isFixed, -1, RowHeight,
+                value => cycle.isSynchroWithGameTime = !value);
+            view.SetEnabled(isFixed);
+            view.DrawSliderValue(new GUIView.SliderOption
+            {
+                label = "時刻",
+                labelWidth = TimeLabelWidth,
+                width = -1,
+                fieldType = FloatFieldType.F3,
+                min = 0f,
+                max = HoursPerDay,
+                snapStep = TimeStep,
+                defaultValue = DebugDefaultTime,
+                value = cycle.nowTime,
+                onChanged = value => cycle.nowTime = value,
+                tooltip = "空と光の時刻（時）。17.5 で 17:30 です。固定を外すとゲームの時計に戻ります",
             });
         }
 
