@@ -22,7 +22,7 @@ namespace CRC3D3.FieldTweaks
         public const float SeaCausticFocusDefault = 0.8f;
         public const float SeaCausticFocusMin = 0.1f;
         public const float SeaCausticFocusMax = 2f;
-        public const float LightmapNightSaturationDefault = 0.5f;
+        public const float LightmapNightSaturationDefault = 0.3f;
         public const float LightmapNightSaturationMax = 2f;
         public const float LightmapNightBrightnessDefault = 1f;
         public const float LightmapNightBrightnessMax = 2f;
