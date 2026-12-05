@@ -30,6 +30,7 @@ namespace CRC3D3.FieldTweaks
         private GrazingShadowFadeFeature _grazingShadowFade;
         private SeaOverlayFeature _seaOverlay;
         private SkyGradientFeature _skyGradient;
+        private StarFieldFeature _starField;
         private TwilightSeaTintFeature _twilightSea;
         private LightmapColorFeature _lightmapColor;
         private NightLightmapTextureFeature _nightLightmapTexture;
@@ -75,6 +76,7 @@ namespace CRC3D3.FieldTweaks
             _grazingShadowFade = CreateGrazingShadowFade();
             _seaOverlay = CreateSeaOverlay();
             _skyGradient = new SkyGradientFeature(_settings);
+            _starField = CreateStarField();
             _twilightSea = new TwilightSeaTintFeature(_settings);
             _lightmapColor = new LightmapColorFeature(_settings);
             _nightLightmapTexture = CreateNightLightmapTexture();
@@ -256,6 +258,15 @@ namespace CRC3D3.FieldTweaks
             }
             _seaOverlay = null;
             DisposeSkyGradient();
+            try
+            {
+                _starField?.Dispose();
+            }
+            catch (Exception e)
+            {
+                Log.LogError($"星を解放できませんでした: {e}");
+            }
+            _starField = null;
             DisposeTwilightSea();
             DisposeLightmapColor();
             DisposeNightLightmapTexture();
@@ -301,6 +312,19 @@ namespace CRC3D3.FieldTweaks
             catch (Exception e)
             {
                 Log.LogError($"海面の波を初期化できなかったため、海面の波なしで動かします: {e}");
+                return null;
+            }
+        }
+
+        private StarFieldFeature CreateStarField()
+        {
+            try
+            {
+                return new StarFieldFeature(_settings, FindShaderOrLog(StarFieldFeature.ShaderName, "星"));
+            }
+            catch (Exception e)
+            {
+                Log.LogError($"星を初期化できなかったため、星なしで動かします: {e}");
                 return null;
             }
         }

@@ -24,6 +24,10 @@ namespace CRC3D3.FieldTweaks
         public const float SeaCausticFocusMax = 2f;
         public const float NightSkyBlueDefault = 0.5f;
         public const float NightSkyBlueMax = 1f;
+        public const float StarsBrightnessDefault = 1f;
+        public const float StarsBrightnessMax = 2f;
+        public const float StarsDensityDefault = 0.5f;
+        public const float StarsDensityMax = 1f;
         public const float LightmapDaySaturationDefault = 1f;
         public const float LightmapSunsetSaturationDefault = 0.3f;
         public const float LightmapNightSaturationDefault = 0.3f;
@@ -64,6 +68,9 @@ namespace CRC3D3.FieldTweaks
         public readonly ConfigEntry<float> NightSkyBlue;
         public readonly ConfigEntry<Color> NightSkyTopColor;
         public readonly ConfigEntry<Color> NightSkyHorizonColor;
+        public readonly ConfigEntry<bool> StarsEnabled;
+        public readonly ConfigEntry<float> StarsBrightness;
+        public readonly ConfigEntry<float> StarsDensity;
         public readonly ConfigEntry<bool> LightmapEnabled;
         public readonly ConfigEntry<float> LightmapDaySaturation;
         public readonly ConfigEntry<float> LightmapDayBrightness;
@@ -142,6 +149,14 @@ namespace CRC3D3.FieldTweaks
                 "夜空の、真上の色。");
             NightSkyHorizonColor = config.Bind("NightSky", "HorizonColor", new Color(0.12f, 0.31f, 0.67f),
                 "夜空の、地平の色。地平より下の空にも使います。");
+            StarsEnabled = config.Bind("Stars", "Enabled", true,
+                "夜空に星を描きます。暗くなりきってから現れ、雲の向こうと曇りの日には見えません。");
+            StarsBrightness = config.Bind("Stars", "Brightness", StarsBrightnessDefault,
+                new ConfigDescription("星の明るさ。0 で消えます。",
+                    new AcceptableValueRange<float>(0f, StarsBrightnessMax)));
+            StarsDensity = config.Bind("Stars", "Density", StarsDensityDefault,
+                new ConfigDescription("星の量。0 で消えます。",
+                    new AcceptableValueRange<float>(0f, StarsDensityMax)));
             LightmapEnabled = config.Bind("Lightmap", "Enabled", true,
                 "昼・夕方・夜のライトマップの色を調整します。無効にすると元の色へ戻します。");
             LightmapDaySaturation = config.Bind("Lightmap", "DaySaturation", LightmapDaySaturationDefault,

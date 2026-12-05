@@ -28,6 +28,7 @@ namespace CRC3D3.FieldTweaks
         private const float SeaCausticFocusStep = 0.05f;
         private const float NightSkyLabelWidth = 50f;
         private const float NightSkyBlueStep = 0.01f;
+        private const float StarsStep = 0.01f;
         private const float LightmapLabelWidth = 80f;
         private const float LightmapStep = 0.01f;
         private const float TimeLabelWidth = 40f;
@@ -184,6 +185,39 @@ namespace CRC3D3.FieldTweaks
                 value = _settings.NightSkyBlue.Value,
                 onChanged = value => _settings.NightSkyBlue.Value = value,
                 tooltip = "夜空の青み。0 でゲームのまま、1 で設定ファイルの色になります",
+            });
+            // 空の青みのトグルで無効にしたまま描く形は採らない。空を青くしないときに星のトグルまで押せなくなる
+            view.SetEnabled(true);
+            view.DrawToggle("星を描く", _settings.StarsEnabled.Value, -1, RowHeight,
+                value => _settings.StarsEnabled.Value = value);
+            view.SetEnabled(_settings.StarsEnabled.Value);
+            view.DrawSliderValue(new GUIView.SliderOption
+            {
+                label = "明るさ",
+                labelWidth = NightSkyLabelWidth,
+                width = -1,
+                fieldType = FloatFieldType.F3,
+                min = 0f,
+                max = Settings.StarsBrightnessMax,
+                snapStep = StarsStep,
+                defaultValue = Settings.StarsBrightnessDefault,
+                value = _settings.StarsBrightness.Value,
+                onChanged = value => _settings.StarsBrightness.Value = value,
+                tooltip = "星の明るさ。0 で消えます",
+            });
+            view.DrawSliderValue(new GUIView.SliderOption
+            {
+                label = "量",
+                labelWidth = NightSkyLabelWidth,
+                width = -1,
+                fieldType = FloatFieldType.F3,
+                min = 0f,
+                max = Settings.StarsDensityMax,
+                snapStep = StarsStep,
+                defaultValue = Settings.StarsDensityDefault,
+                value = _settings.StarsDensity.Value,
+                onChanged = value => _settings.StarsDensity.Value = value,
+                tooltip = "星の量。0 で消えます",
             });
 
             DrawSection(view, "ライトマップの色");
