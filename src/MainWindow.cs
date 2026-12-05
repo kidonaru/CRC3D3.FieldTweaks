@@ -29,7 +29,8 @@ namespace CRC3D3.FieldTweaks
         private const float LightmapLabelWidth = 80f;
         private const float LightmapStep = 0.01f;
         private const float TimeLabelWidth = 40f;
-        private const float TimeStep = 0.1f;
+        private const float TimeStep = 0.05f;
+        private const float TimeDragSensitivity = 0.01f;
         private const float HoursPerDay = 24f;
         private const float DebugDefaultTime = 12f;
         private const float SectionSpace = 6f;
@@ -368,6 +369,8 @@ namespace CRC3D3.FieldTweaks
             {
                 label = "時刻",
                 labelWidth = TimeLabelWidth,
+                // 既定の感度（全幅を 200px）は採らない。1px で 0.12 時間動き、刻みの 0.05 時間を飛ばして朝夕の数分を合わせられない
+                dragSensitivity = TimeDragSensitivity,
                 width = -1,
                 fieldType = FloatFieldType.F3,
                 min = 0f,
