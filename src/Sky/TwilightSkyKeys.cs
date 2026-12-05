@@ -32,14 +32,24 @@ namespace CRC3D3.FieldTweaks
         public const float GreenHueMin = 115f;
         public const float GreenHueMax = 175f;
 
+        /// <summary>暗いと緑がかって見える黄色（オリーブ）の、Oklch の色相の下限（度）。上限は GreenHueMin</summary>
+        public const float OliveHueMin = 70f;
+
+        /// <summary>黄色の色相でも、Oklab の明度がこれ未満ならオリーブとみなし、緑に数える</summary>
+        public const float OliveLightnessMax = 0.65f;
+
+        /// <summary>両端の暗い方の Oklab の明度がこれ未満の区間は、夜側の区間とみなす</summary>
+        public const float NightLightnessMax = 0.35f;
+
         /// <summary>これ未満の彩度は無彩色とみなし、緑に数えない</summary>
         public const float MinChroma = 0.03f;
 
         /// <summary>
-        /// 区間の中点が緑になるところへ、その中点の時刻で mid のキーを足した列を返す。
+        /// 区間の中点が緑になるところへ、その中点の時刻でキーを足した列を返す。
+        /// 足す色は、夜側の区間なら duskMid、それ以外は dayMid。
         /// 足す区間が無いか、足すとキーが MaxKeys を超えるなら null を返す。keys は時刻の昇順であること
         /// </summary>
-        public static List<SkyKey> InsertMidKeys(IReadOnlyList<SkyKey> keys, SkyKey mid)
+        public static List<SkyKey> InsertMidKeys(IReadOnlyList<SkyKey> keys, SkyKey dayMid, SkyKey duskMid)
         {
             if (keys == null || keys.Count < 2)
                 return null;
@@ -55,6 +65,7 @@ namespace CRC3D3.FieldTweaks
                 var b = keys[i + 1];
                 if (!IsGreenish((a.R + b.R) * 0.5f, (a.G + b.G) * 0.5f, (a.B + b.B) * 0.5f))
                     continue;
+                var mid = Math.Min(Lightness(a), Lightness(b)) < NightLightnessMax ? duskMid : dayMid;
                 result.Add(new SkyKey((a.Time + b.Time) * 0.5f, mid.R, mid.G, mid.B));
                 inserted++;
             }
@@ -64,17 +75,25 @@ namespace CRC3D3.FieldTweaks
             return result;
         }
 
-        /// <summary>sRGB の色が、彩度を持った緑に見えるかを返す</summary>
+        /// <summary>sRGB の色が、彩度を持った緑か、暗い黄色（オリーブ）に見えるかを返す</summary>
         public static bool IsGreenish(float r, float g, float b)
         {
-            ToOklab(r, g, b, out _, out var a, out var bb);
+            ToOklab(r, g, b, out var lightness, out var a, out var bb);
             var chroma = Math.Sqrt(a * a + bb * bb);
             if (chroma < MinChroma)
                 return false;
             var hue = Math.Atan2(bb, a) * 180.0 / Math.PI;
             if (hue < 0)
                 hue += 360.0;
-            return hue >= GreenHueMin && hue <= GreenHueMax;
+            if (hue >= GreenHueMin && hue <= GreenHueMax)
+                return true;
+            return hue >= OliveHueMin && hue < GreenHueMin && lightness < OliveLightnessMax;
+        }
+
+        private static double Lightness(SkyKey key)
+        {
+            ToOklab(key.R, key.G, key.B, out var lightness, out _, out _);
+            return lightness;
         }
 
         private static void ToOklab(float r, float g, float b, out double lightness, out double a, out double bb)

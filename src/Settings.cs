@@ -56,6 +56,7 @@ namespace CRC3D3.FieldTweaks
         public readonly ConfigEntry<bool> TwilightEnabled;
         public readonly ConfigEntry<Color> TwilightSkyTopColor;
         public readonly ConfigEntry<Color> TwilightSkyHorizonColor;
+        public readonly ConfigEntry<Color> TwilightDuskSkyColor;
         public readonly ConfigEntry<Color> TwilightSeaColor;
         public readonly ConfigEntry<bool> LightmapEnabled;
         public readonly ConfigEntry<float> LightmapDaySaturation;
@@ -117,11 +118,13 @@ namespace CRC3D3.FieldTweaks
                 new ConfigDescription("光を集める強さ。小さいとぼんやりした斑になり、大きいと線が増えて細くなります。",
                     new AcceptableValueRange<float>(SeaCausticFocusMin, SeaCausticFocusMax)));
             TwilightEnabled = config.Bind("Twilight", "Enabled", true,
-                "朝夕（7 時・17 時ごろ）の空と海が、夕焼けの橙と昼の水色の間で緑に濁らないよう、間の色を足します。");
+                "朝夕の空と海が緑に濁らないよう、夕焼けの橙と昼の水色の間、夜の紺と夕焼けの黄色の間に色を足します。");
             TwilightSkyTopColor = config.Bind("Twilight", "SkyTopColor", new Color(0.55f, 0.62f, 0.85f),
                 "朝夕の空の、真上の色。");
             TwilightSkyHorizonColor = config.Bind("Twilight", "SkyHorizonColor", new Color(0.95f, 0.80f, 0.70f),
                 "朝夕の空の、地平の色。");
+            TwilightDuskSkyColor = config.Bind("Twilight", "DuskSkyColor", new Color(0.30f, 0.22f, 0.45f),
+                "日の出前・日の入り後の空の色。夜の紺と夕焼けの黄色の間で、空が暗い黄緑に濁るところへ足します。");
             TwilightSeaColor = config.Bind("Twilight", "SeaColor", new Color(0.3f, 0.5f, 1f),
                 "朝夕の海の昼側の色味。昼と夕方が混ざるほど、海の昼の色味をこの色へ寄せます。");
             LightmapEnabled = config.Bind("Lightmap", "Enabled", true,
