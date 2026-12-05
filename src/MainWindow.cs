@@ -29,7 +29,7 @@ namespace CRC3D3.FieldTweaks
         private const float LightmapLabelWidth = 80f;
         private const float LightmapStep = 0.01f;
         private const float TimeLabelWidth = 40f;
-        private const float TimeStep = 0.05f;
+        private const float TimeStep = 0.1f;
         private const float HoursPerDay = 24f;
         private const float DebugDefaultTime = 12f;
         private const float SectionSpace = 6f;
