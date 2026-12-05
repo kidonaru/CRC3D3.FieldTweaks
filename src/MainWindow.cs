@@ -15,7 +15,6 @@ namespace CRC3D3.FieldTweaks
         private const int InitialTop = 100;
 
         private const float RowHeight = 20f;
-        private const float EnabledToggleWidth = 60f;
         private const float AllButtonWidth = 75f;
         private const float AppliedCountWidth = 50f;
         private const float ScrollBarWidth = 20f;
@@ -29,6 +28,9 @@ namespace CRC3D3.FieldTweaks
         private const float SeaCausticFocusStep = 0.05f;
         private const float LightmapLabelWidth = 80f;
         private const float LightmapStep = 0.01f;
+        private const float SectionSpace = 6f;
+        private static readonly Color SectionColor = Color.white;
+        private static GUIStyle _sectionStyle;
 
         private readonly Plugin _plugin;
         private readonly Settings _settings;
@@ -136,8 +138,10 @@ namespace CRC3D3.FieldTweaks
             // マテリアルの一覧だけをスクロールさせる形は採らない。設定の行が増えるほど一覧の高さが削られ、窓の下限も行ごとに上げることになる
             view.BeginScrollView();
 
+            DrawSection(view, "影");
             view.DrawToggle("かすめ角の影を弱める", _settings.GrazingFadeEnabled.Value, -1, RowHeight,
                 value => _settings.GrazingFadeEnabled.Value = value);
+            view.SetEnabled(_settings.GrazingFadeEnabled.Value);
             view.DrawSliderValue(new GUIView.SliderOption
             {
                 label = "幅",
@@ -152,10 +156,14 @@ namespace CRC3D3.FieldTweaks
                 onChanged = value => _settings.GrazingFadeEnd.Value = value,
                 tooltip = "面の法線と光の向きの内積がこの値より大きい面は変えません",
             });
-            view.DrawToggle("朝夕の空と海の緑を消す", _settings.TwilightEnabled.Value, -1, RowHeight,
+            DrawSection(view, "朝夕の空と海");
+            view.DrawToggle("緑の濁りを消す", _settings.TwilightEnabled.Value, -1, RowHeight,
                 value => _settings.TwilightEnabled.Value = value);
-            view.DrawToggle("ライトマップの色調整", _settings.LightmapEnabled.Value, -1, RowHeight,
+
+            DrawSection(view, "ライトマップの色");
+            view.DrawToggle("色を調整する", _settings.LightmapEnabled.Value, -1, RowHeight,
                 value => _settings.LightmapEnabled.Value = value);
+            view.SetEnabled(_settings.LightmapEnabled.Value);
             DrawLightmapTone(view, "昼", _settings.LightmapDaySaturation, _settings.LightmapDayBrightness,
                 Settings.LightmapSaturationDefault, "昼のライトマップの色の彩度。1 でゲームのまま、0 で無彩色になります");
             DrawLightmapTone(view, "夕方", _settings.LightmapSunsetSaturation, _settings.LightmapSunsetBrightness,
@@ -177,8 +185,10 @@ namespace CRC3D3.FieldTweaks
                 onChanged = value => _settings.LightmapNightTextureSaturation.Value = value,
                 tooltip = "夜用に焼かれた観覧車のライトマップの彩度。1 でゲームのまま、0 で無彩色になります。対象のテクスチャは設定ファイルの NightTextures で増やせます",
             });
-            view.DrawToggle("海面に波を重ねる", _settings.SeaEnabled.Value, -1, RowHeight,
+            DrawSection(view, "海面");
+            view.DrawToggle("波を重ねる", _settings.SeaEnabled.Value, -1, RowHeight,
                 value => _settings.SeaEnabled.Value = value);
+            view.SetEnabled(_settings.SeaEnabled.Value);
             view.DrawSliderValue(new GUIView.SliderOption
             {
                 label = "光の網目",
@@ -249,14 +259,14 @@ namespace CRC3D3.FieldTweaks
                 onChanged = value => _settings.SeaNightGlow.Value = value,
                 tooltip = "夜の海に足す光の明るさ。0 で消えます",
             });
-            view.DrawHorizontalLine(Color.gray);
-            view.AddSpace(5);
 
+            DrawSection(view, "テクスチャの差し替え");
+            view.DrawToggle("差し替える", _settings.Enabled.Value, -1, RowHeight,
+                value => _settings.Enabled.Value = value);
+            view.SetEnabled(_settings.Enabled.Value);
+            // トグルとボタンを同じ行に置く形は採らない。ウィンドウを最小幅にすると「すべてOFF」が右で切れる
             view.BeginHorizontal();
             {
-                view.DrawToggle("有効", _settings.Enabled.Value, EnabledToggleWidth, RowHeight,
-                    value => _settings.Enabled.Value = value);
-
                 var buttonsX = view.viewRect.width - (AllButtonWidth + view.margin) * 2;
                 view.currentPos.x = Mathf.Max(view.currentPos.x, buttonsX);
                 if (view.DrawButton("すべてON", AllButtonWidth, RowHeight))
@@ -265,9 +275,7 @@ namespace CRC3D3.FieldTweaks
                     _replacer.SetAllMaterialsEnabled(false);
             }
             view.EndLayout();
-
             view.DrawHorizontalLine(Color.gray);
-            view.AddSpace(5);
 
             var materialNames = _replacer.MaterialNames;
             if (materialNames.Count == 0)
@@ -275,7 +283,28 @@ namespace CRC3D3.FieldTweaks
             foreach (var materialName in materialNames)
                 DrawMaterialRow(view, materialName);
 
+            // 無効のまま次のフレームへ持ち越す形は採らない。スクロールバーまで操作できなくなる
+            view.SetEnabled(true);
             view.EndScrollView();
+        }
+
+        private static GUIStyle SectionStyle
+        {
+            get
+            {
+                if (_sectionStyle == null)
+                    _sectionStyle = new GUIStyle(GUIView.gsLabel) { fontStyle = FontStyle.Bold };
+                return _sectionStyle;
+            }
+        }
+
+        private static void DrawSection(GUIView view, string title)
+        {
+            // 見出しの前で有効に戻さない形は採らない。直前の機能が無効のとき、次の機能のトグルまで押せなくなる
+            view.SetEnabled(true);
+            view.AddSpace(SectionSpace);
+            view.DrawLabel(title, -1, RowHeight, SectionColor, SectionStyle);
+            view.DrawHorizontalLine(SectionColor);
         }
 
         private static void DrawLightmapTone(GUIView view, string timeName,
