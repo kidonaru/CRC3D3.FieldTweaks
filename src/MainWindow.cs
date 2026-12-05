@@ -10,7 +10,7 @@ namespace CRC3D3.FieldTweaks
     {
         private const int WindowId = 815378;
         private const int MinContentWidth = 260;
-        private const int MinContentHeight = 460;
+        private const int MinContentHeight = 360;
         private const int InitialRightMargin = 30;
         private const int InitialTop = 100;
 
@@ -132,6 +132,9 @@ namespace CRC3D3.FieldTweaks
             _rootView.ResetLayout();
             var view = _contentView;
             view.ResetLayout();
+
+            // マテリアルの一覧だけをスクロールさせる形は採らない。設定の行が増えるほど一覧の高さが削られ、窓の下限も行ごとに上げることになる
+            view.BeginScrollView();
 
             view.DrawToggle("かすめ角の影を弱める", _settings.GrazingFadeEnabled.Value, -1, RowHeight,
                 value => _settings.GrazingFadeEnabled.Value = value);
@@ -289,17 +292,10 @@ namespace CRC3D3.FieldTweaks
 
             var materialNames = _replacer.MaterialNames;
             if (materialNames.Count == 0)
-            {
                 view.DrawLabel("Textures フォルダに PNG がありません", -1, RowHeight, textColor: Color.gray);
-                return;
-            }
+            foreach (var materialName in materialNames)
+                DrawMaterialRow(view, materialName);
 
-            var scrollHeight = view.viewRect.height - view.currentPos.y - 5;
-            view.BeginScrollView(-1, scrollHeight, GUIView.AutoScrollViewRect, false, true);
-            {
-                foreach (var materialName in materialNames)
-                    DrawMaterialRow(view, materialName);
-            }
             view.EndScrollView();
         }
 
