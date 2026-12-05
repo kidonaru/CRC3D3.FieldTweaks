@@ -50,7 +50,7 @@ namespace CRC3D3.FieldTweaks
         {
             if (_blit == null)
                 return;
-            if (!_settings.LightmapNightEnabled.Value)
+            if (!_settings.LightmapEnabled.Value)
             {
                 Restore();
                 return;

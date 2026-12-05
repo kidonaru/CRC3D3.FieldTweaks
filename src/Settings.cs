@@ -22,10 +22,11 @@ namespace CRC3D3.FieldTweaks
         public const float SeaCausticFocusDefault = 0.8f;
         public const float SeaCausticFocusMin = 0.1f;
         public const float SeaCausticFocusMax = 2f;
+        public const float LightmapSaturationDefault = 1f;
         public const float LightmapNightSaturationDefault = 0.3f;
-        public const float LightmapNightSaturationMax = 2f;
-        public const float LightmapNightBrightnessDefault = 1f;
-        public const float LightmapNightBrightnessMax = 2f;
+        public const float LightmapSaturationMax = 2f;
+        public const float LightmapBrightnessDefault = 1f;
+        public const float LightmapBrightnessMax = 2f;
         public const float LightmapNightTextureSaturationDefault = 0.4f;
         public const float LightmapNightTextureSaturationMax = 2f;
         public const string LightmapNightTexturesDefault = "crc_Ferriswheel_lit_night";
@@ -55,7 +56,11 @@ namespace CRC3D3.FieldTweaks
         public readonly ConfigEntry<Color> TwilightSkyTopColor;
         public readonly ConfigEntry<Color> TwilightSkyHorizonColor;
         public readonly ConfigEntry<Color> TwilightSeaColor;
-        public readonly ConfigEntry<bool> LightmapNightEnabled;
+        public readonly ConfigEntry<bool> LightmapEnabled;
+        public readonly ConfigEntry<float> LightmapDaySaturation;
+        public readonly ConfigEntry<float> LightmapDayBrightness;
+        public readonly ConfigEntry<float> LightmapSunsetSaturation;
+        public readonly ConfigEntry<float> LightmapSunsetBrightness;
         public readonly ConfigEntry<float> LightmapNightSaturation;
         public readonly ConfigEntry<float> LightmapNightBrightness;
         public readonly ConfigEntry<float> LightmapNightTextureSaturation;
@@ -118,14 +123,26 @@ namespace CRC3D3.FieldTweaks
                 "朝夕の空の、地平の色。");
             TwilightSeaColor = config.Bind("Twilight", "SeaColor", new Color(0.3f, 0.5f, 1f),
                 "朝夕の海の昼側の色味。昼と夕方が混ざるほど、海の昼の色味をこの色へ寄せます。");
-            LightmapNightEnabled = config.Bind("Lightmap", "NightEnabled", true,
-                "夜と深夜のライトマップの色を調整します。無効にすると元の色へ戻します。");
+            LightmapEnabled = config.Bind("Lightmap", "Enabled", true,
+                "昼・夕方・夜のライトマップの色を調整します。無効にすると元の色へ戻します。");
+            LightmapDaySaturation = config.Bind("Lightmap", "DaySaturation", LightmapSaturationDefault,
+                new ConfigDescription("昼のライトマップの色の彩度。1 でゲームのまま、0 で無彩色になります。",
+                    new AcceptableValueRange<float>(0f, LightmapSaturationMax)));
+            LightmapDayBrightness = config.Bind("Lightmap", "DayBrightness", LightmapBrightnessDefault,
+                new ConfigDescription("昼のライトマップの明るさ。1 でゲームのままです。",
+                    new AcceptableValueRange<float>(0f, LightmapBrightnessMax)));
+            LightmapSunsetSaturation = config.Bind("Lightmap", "SunsetSaturation", LightmapSaturationDefault,
+                new ConfigDescription("夕方のライトマップの色の彩度。1 でゲームのまま、0 で無彩色になります。",
+                    new AcceptableValueRange<float>(0f, LightmapSaturationMax)));
+            LightmapSunsetBrightness = config.Bind("Lightmap", "SunsetBrightness", LightmapBrightnessDefault,
+                new ConfigDescription("夕方のライトマップの明るさ。1 でゲームのままです。",
+                    new AcceptableValueRange<float>(0f, LightmapBrightnessMax)));
             LightmapNightSaturation = config.Bind("Lightmap", "NightSaturation", LightmapNightSaturationDefault,
-                new ConfigDescription("夜のライトマップの青みがかった色の彩度。1 でゲームのまま、0 で無彩色になります。窓の灯りなどの暖色は変えません。",
-                    new AcceptableValueRange<float>(0f, LightmapNightSaturationMax)));
-            LightmapNightBrightness = config.Bind("Lightmap", "NightBrightness", LightmapNightBrightnessDefault,
-                new ConfigDescription("夜のライトマップの明るさ。1 でゲームのままです。",
-                    new AcceptableValueRange<float>(0f, LightmapNightBrightnessMax)));
+                new ConfigDescription("夜と深夜のライトマップの青みがかった色の彩度。1 でゲームのまま、0 で無彩色になります。窓の灯りなどの暖色は変えません。",
+                    new AcceptableValueRange<float>(0f, LightmapSaturationMax)));
+            LightmapNightBrightness = config.Bind("Lightmap", "NightBrightness", LightmapBrightnessDefault,
+                new ConfigDescription("夜と深夜のライトマップの明るさ。1 でゲームのままです。",
+                    new AcceptableValueRange<float>(0f, LightmapBrightnessMax)));
             LightmapNightTextureSaturation = config.Bind("Lightmap", "NightTextureSaturation", LightmapNightTextureSaturationDefault,
                 new ConfigDescription("夜用に焼かれたライトマップのテクスチャ（既定では観覧車）の彩度。1 でゲームのまま、0 で無彩色になります。",
                     new AcceptableValueRange<float>(0f, LightmapNightTextureSaturationMax)));

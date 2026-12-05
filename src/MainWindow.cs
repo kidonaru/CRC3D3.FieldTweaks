@@ -27,8 +27,8 @@ namespace CRC3D3.FieldTweaks
         private const float SeaCausticScaleStep = 0.1f;
         private const float SeaNightGlowStep = 0.01f;
         private const float SeaCausticFocusStep = 0.05f;
-        private const float LightmapNightLabelWidth = 60f;
-        private const float LightmapNightStep = 0.01f;
+        private const float LightmapLabelWidth = 80f;
+        private const float LightmapStep = 0.01f;
 
         private readonly Plugin _plugin;
         private readonly Settings _settings;
@@ -154,45 +154,24 @@ namespace CRC3D3.FieldTweaks
             });
             view.DrawToggle("朝夕の空と海の緑を消す", _settings.TwilightEnabled.Value, -1, RowHeight,
                 value => _settings.TwilightEnabled.Value = value);
-            view.DrawToggle("夜のライトマップの青みを抑える", _settings.LightmapNightEnabled.Value, -1, RowHeight,
-                value => _settings.LightmapNightEnabled.Value = value);
-            view.DrawSliderValue(new GUIView.SliderOption
-            {
-                label = "彩度",
-                labelWidth = LightmapNightLabelWidth,
-                width = -1,
-                fieldType = FloatFieldType.F3,
-                min = 0f,
-                max = Settings.LightmapNightSaturationMax,
-                snapStep = LightmapNightStep,
-                defaultValue = Settings.LightmapNightSaturationDefault,
-                value = _settings.LightmapNightSaturation.Value,
-                onChanged = value => _settings.LightmapNightSaturation.Value = value,
-                tooltip = "夜のライトマップの青みがかった色の彩度。1 でゲームのまま、0 で無彩色になります。窓の灯りなどの暖色は変えません",
-            });
-            view.DrawSliderValue(new GUIView.SliderOption
-            {
-                label = "明るさ",
-                labelWidth = LightmapNightLabelWidth,
-                width = -1,
-                fieldType = FloatFieldType.F3,
-                min = 0f,
-                max = Settings.LightmapNightBrightnessMax,
-                snapStep = LightmapNightStep,
-                defaultValue = Settings.LightmapNightBrightnessDefault,
-                value = _settings.LightmapNightBrightness.Value,
-                onChanged = value => _settings.LightmapNightBrightness.Value = value,
-                tooltip = "夜のライトマップの明るさ。1 でゲームのままです",
-            });
+            view.DrawToggle("ライトマップの青みを抑える", _settings.LightmapEnabled.Value, -1, RowHeight,
+                value => _settings.LightmapEnabled.Value = value);
+            DrawLightmapTone(view, "昼", _settings.LightmapDaySaturation, _settings.LightmapDayBrightness,
+                Settings.LightmapSaturationDefault, "昼のライトマップの色の彩度。1 でゲームのまま、0 で無彩色になります");
+            DrawLightmapTone(view, "夕方", _settings.LightmapSunsetSaturation, _settings.LightmapSunsetBrightness,
+                Settings.LightmapSaturationDefault, "夕方のライトマップの色の彩度。1 でゲームのまま、0 で無彩色になります");
+            DrawLightmapTone(view, "夜", _settings.LightmapNightSaturation, _settings.LightmapNightBrightness,
+                Settings.LightmapNightSaturationDefault,
+                "夜と深夜のライトマップの青みがかった色の彩度。1 でゲームのまま、0 で無彩色になります。窓の灯りなどの暖色は変えません");
             view.DrawSliderValue(new GUIView.SliderOption
             {
                 label = "観覧車",
-                labelWidth = LightmapNightLabelWidth,
+                labelWidth = LightmapLabelWidth,
                 width = -1,
                 fieldType = FloatFieldType.F3,
                 min = 0f,
                 max = Settings.LightmapNightTextureSaturationMax,
-                snapStep = LightmapNightStep,
+                snapStep = LightmapStep,
                 defaultValue = Settings.LightmapNightTextureSaturationDefault,
                 value = _settings.LightmapNightTextureSaturation.Value,
                 onChanged = value => _settings.LightmapNightTextureSaturation.Value = value,
@@ -297,6 +276,40 @@ namespace CRC3D3.FieldTweaks
                 DrawMaterialRow(view, materialName);
 
             view.EndScrollView();
+        }
+
+        private static void DrawLightmapTone(GUIView view, string timeName,
+            BepInEx.Configuration.ConfigEntry<float> saturation, BepInEx.Configuration.ConfigEntry<float> brightness,
+            float saturationDefault, string saturationTooltip)
+        {
+            view.DrawSliderValue(new GUIView.SliderOption
+            {
+                label = timeName + "の彩度",
+                labelWidth = LightmapLabelWidth,
+                width = -1,
+                fieldType = FloatFieldType.F3,
+                min = 0f,
+                max = Settings.LightmapSaturationMax,
+                snapStep = LightmapStep,
+                defaultValue = saturationDefault,
+                value = saturation.Value,
+                onChanged = value => saturation.Value = value,
+                tooltip = saturationTooltip,
+            });
+            view.DrawSliderValue(new GUIView.SliderOption
+            {
+                label = timeName + "の明るさ",
+                labelWidth = LightmapLabelWidth,
+                width = -1,
+                fieldType = FloatFieldType.F3,
+                min = 0f,
+                max = Settings.LightmapBrightnessMax,
+                snapStep = LightmapStep,
+                defaultValue = Settings.LightmapBrightnessDefault,
+                value = brightness.Value,
+                onChanged = value => brightness.Value = value,
+                tooltip = timeName + "のライトマップの明るさ。1 でゲームのままです",
+            });
         }
 
         private void DrawMaterialRow(GUIView view, string materialName)
