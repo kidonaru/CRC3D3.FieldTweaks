@@ -165,9 +165,9 @@ namespace CRC3D3.FieldTweaks
                 value => _settings.LightmapEnabled.Value = value);
             view.SetEnabled(_settings.LightmapEnabled.Value);
             DrawLightmapTone(view, "昼", _settings.LightmapDaySaturation, _settings.LightmapDayBrightness,
-                Settings.LightmapSaturationDefault, "昼のライトマップの色の彩度。1 でゲームのまま、0 で無彩色になります");
+                Settings.LightmapDaySaturationDefault, "昼のライトマップの色の彩度。1 でゲームのまま、0 で無彩色になります");
             DrawLightmapTone(view, "夕方", _settings.LightmapSunsetSaturation, _settings.LightmapSunsetBrightness,
-                Settings.LightmapSaturationDefault, "夕方のライトマップの色の彩度。1 でゲームのまま、0 で無彩色になります");
+                Settings.LightmapSunsetSaturationDefault, "夕方のライトマップの色の彩度。1 でゲームのまま、0 で無彩色になります");
             DrawLightmapTone(view, "夜", _settings.LightmapNightSaturation, _settings.LightmapNightBrightness,
                 Settings.LightmapNightSaturationDefault,
                 "夜と深夜のライトマップの青みがかった色の彩度。1 でゲームのまま、0 で無彩色になります。窓の灯りなどの暖色は変えません");
@@ -261,12 +261,13 @@ namespace CRC3D3.FieldTweaks
             });
 
             DrawSection(view, "テクスチャの差し替え");
-            view.DrawToggle("差し替える", _settings.Enabled.Value, -1, RowHeight,
-                value => _settings.Enabled.Value = value);
-            view.SetEnabled(_settings.Enabled.Value);
-            // トグルとボタンを同じ行に置く形は採らない。ウィンドウを最小幅にすると「すべてOFF」が右で切れる
             view.BeginHorizontal();
             {
+                const string enabledLabel = "差し替える";
+                view.DrawToggle(enabledLabel, _settings.Enabled.Value, GUIView.CalcWidthCached(GUIView.gsToggle, enabledLabel), RowHeight,
+                    value => _settings.Enabled.Value = value);
+                view.SetEnabled(_settings.Enabled.Value);
+
                 var buttonsX = view.viewRect.width - (AllButtonWidth + view.margin) * 2;
                 view.currentPos.x = Mathf.Max(view.currentPos.x, buttonsX);
                 if (view.DrawButton("すべてON", AllButtonWidth, RowHeight))

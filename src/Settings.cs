@@ -22,7 +22,8 @@ namespace CRC3D3.FieldTweaks
         public const float SeaCausticFocusDefault = 0.8f;
         public const float SeaCausticFocusMin = 0.1f;
         public const float SeaCausticFocusMax = 2f;
-        public const float LightmapSaturationDefault = 1f;
+        public const float LightmapDaySaturationDefault = 1f;
+        public const float LightmapSunsetSaturationDefault = 0.3f;
         public const float LightmapNightSaturationDefault = 0.3f;
         public const float LightmapSaturationMax = 2f;
         public const float LightmapBrightnessDefault = 1f;
@@ -125,13 +126,13 @@ namespace CRC3D3.FieldTweaks
                 "朝夕の海の昼側の色味。昼と夕方が混ざるほど、海の昼の色味をこの色へ寄せます。");
             LightmapEnabled = config.Bind("Lightmap", "Enabled", true,
                 "昼・夕方・夜のライトマップの色を調整します。無効にすると元の色へ戻します。");
-            LightmapDaySaturation = config.Bind("Lightmap", "DaySaturation", LightmapSaturationDefault,
+            LightmapDaySaturation = config.Bind("Lightmap", "DaySaturation", LightmapDaySaturationDefault,
                 new ConfigDescription("昼のライトマップの色の彩度。1 でゲームのまま、0 で無彩色になります。",
                     new AcceptableValueRange<float>(0f, LightmapSaturationMax)));
             LightmapDayBrightness = config.Bind("Lightmap", "DayBrightness", LightmapBrightnessDefault,
                 new ConfigDescription("昼のライトマップの明るさ。1 でゲームのままです。",
                     new AcceptableValueRange<float>(0f, LightmapBrightnessMax)));
-            LightmapSunsetSaturation = config.Bind("Lightmap", "SunsetSaturation", LightmapSaturationDefault,
+            LightmapSunsetSaturation = config.Bind("Lightmap", "SunsetSaturation", LightmapSunsetSaturationDefault,
                 new ConfigDescription("夕方のライトマップの色の彩度。1 でゲームのまま、0 で無彩色になります。",
                     new AcceptableValueRange<float>(0f, LightmapSaturationMax)));
             LightmapSunsetBrightness = config.Bind("Lightmap", "SunsetBrightness", LightmapBrightnessDefault,
