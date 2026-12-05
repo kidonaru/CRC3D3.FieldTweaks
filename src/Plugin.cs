@@ -32,6 +32,7 @@ namespace CRC3D3.FieldTweaks
         private TwilightSkyFixFeature _twilightSky;
         private TwilightSeaTintFeature _twilightSea;
         private NightLightmapColorFeature _nightLightmap;
+        private NightLightmapTextureFeature _nightLightmapTexture;
         private WindowManager _windowManager;
         private KeyBind _toggleKey;
         private bool _isWindowShown;
@@ -76,6 +77,7 @@ namespace CRC3D3.FieldTweaks
             _twilightSky = new TwilightSkyFixFeature(_settings);
             _twilightSea = new TwilightSeaTintFeature(_settings);
             _nightLightmap = new NightLightmapColorFeature(_settings);
+            _nightLightmapTexture = CreateNightLightmapTexture();
             Log.LogInfo($"{MyPluginInfo.PLUGIN_NAME} {MyPluginInfo.PLUGIN_VERSION} を読み込みました");
         }
 
@@ -145,6 +147,16 @@ namespace CRC3D3.FieldTweaks
             {
                 Log.LogError($"夜のライトマップの色の調整で例外が出たため、調整を止めます: {e}");
                 DisposeNightLightmap();
+            }
+
+            try
+            {
+                _nightLightmapTexture?.Tick(Time.realtimeSinceStartup);
+            }
+            catch (Exception e)
+            {
+                Log.LogError($"夜のライトマップのテクスチャの彩度調整で例外が出たため、調整を止めます: {e}");
+                DisposeNightLightmapTexture();
             }
 
             try
@@ -246,6 +258,7 @@ namespace CRC3D3.FieldTweaks
             DisposeTwilightSky();
             DisposeTwilightSea();
             DisposeNightLightmap();
+            DisposeNightLightmapTexture();
             try
             {
                 _shaderBundle?.Dispose();
@@ -292,6 +305,19 @@ namespace CRC3D3.FieldTweaks
             }
         }
 
+        private NightLightmapTextureFeature CreateNightLightmapTexture()
+        {
+            try
+            {
+                return new NightLightmapTextureFeature(_settings, FindShaderOrLog(NightLightmapTextureFeature.ShaderName, "夜のライトマップのテクスチャの彩度調整"));
+            }
+            catch (Exception e)
+            {
+                Log.LogError($"夜のライトマップのテクスチャの彩度調整を初期化できなかったため、調整なしで動かします: {e}");
+                return null;
+            }
+        }
+
         private void DisposeTwilightSky()
         {
             try
@@ -331,12 +357,26 @@ namespace CRC3D3.FieldTweaks
             _nightLightmap = null;
         }
 
+        private void DisposeNightLightmapTexture()
+        {
+            try
+            {
+                _nightLightmapTexture?.Dispose();
+            }
+            catch (Exception e)
+            {
+                Log.LogError($"夜のライトマップのテクスチャの彩度調整を解放できませんでした: {e}");
+            }
+            _nightLightmapTexture = null;
+        }
+
         private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
             _replacer.RequestScan();
             _seaOverlay?.RequestScan();
             _twilightSea?.RequestScan();
             _nightLightmap?.RequestScan();
+            _nightLightmapTexture?.RequestScan();
 
             try
             {

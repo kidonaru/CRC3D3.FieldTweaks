@@ -26,6 +26,9 @@ namespace CRC3D3.FieldTweaks
         public const float LightmapNightSaturationMax = 2f;
         public const float LightmapNightBrightnessDefault = 1f;
         public const float LightmapNightBrightnessMax = 2f;
+        public const float LightmapNightTextureSaturationDefault = 0.4f;
+        public const float LightmapNightTextureSaturationMax = 2f;
+        public const string LightmapNightTexturesDefault = "crc_Ferriswheel_lit_night";
 
         public readonly ConfigEntry<bool> Enabled;
         public readonly ConfigEntry<string> DisabledMaterials;
@@ -55,6 +58,8 @@ namespace CRC3D3.FieldTweaks
         public readonly ConfigEntry<bool> LightmapNightEnabled;
         public readonly ConfigEntry<float> LightmapNightSaturation;
         public readonly ConfigEntry<float> LightmapNightBrightness;
+        public readonly ConfigEntry<float> LightmapNightTextureSaturation;
+        public readonly ConfigEntry<string> LightmapNightTextures;
 
         private readonly ConfigFile _config;
 
@@ -121,6 +126,11 @@ namespace CRC3D3.FieldTweaks
             LightmapNightBrightness = config.Bind("Lightmap", "NightBrightness", LightmapNightBrightnessDefault,
                 new ConfigDescription("夜のライトマップの明るさ。1 でゲームのままです。",
                     new AcceptableValueRange<float>(0f, LightmapNightBrightnessMax)));
+            LightmapNightTextureSaturation = config.Bind("Lightmap", "NightTextureSaturation", LightmapNightTextureSaturationDefault,
+                new ConfigDescription("夜用に焼かれたライトマップのテクスチャ（既定では観覧車）の彩度。1 でゲームのまま、0 で無彩色になります。",
+                    new AcceptableValueRange<float>(0f, LightmapNightTextureSaturationMax)));
+            LightmapNightTextures = config.Bind("Lightmap", "NightTextures", LightmapNightTexturesDefault,
+                $"彩度を変えるライトマップのテクスチャ名。複数あるときは {DisabledMaterialList.Separator} で区切ります。");
             _config = config;
         }
 

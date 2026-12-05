@@ -10,7 +10,7 @@ namespace CRC3D3.FieldTweaks
     {
         private const int WindowId = 815378;
         private const int MinContentWidth = 260;
-        private const int MinContentHeight = 435;
+        private const int MinContentHeight = 460;
         private const int InitialRightMargin = 30;
         private const int InitialTop = 100;
 
@@ -180,6 +180,20 @@ namespace CRC3D3.FieldTweaks
                 value = _settings.LightmapNightBrightness.Value,
                 onChanged = value => _settings.LightmapNightBrightness.Value = value,
                 tooltip = "夜のライトマップの明るさ。1 でゲームのままです",
+            });
+            view.DrawSliderValue(new GUIView.SliderOption
+            {
+                label = "観覧車",
+                labelWidth = LightmapNightLabelWidth,
+                width = -1,
+                fieldType = FloatFieldType.F3,
+                min = 0f,
+                max = Settings.LightmapNightTextureSaturationMax,
+                snapStep = LightmapNightStep,
+                defaultValue = Settings.LightmapNightTextureSaturationDefault,
+                value = _settings.LightmapNightTextureSaturation.Value,
+                onChanged = value => _settings.LightmapNightTextureSaturation.Value = value,
+                tooltip = "夜用に焼かれた観覧車のライトマップの彩度。1 でゲームのまま、0 で無彩色になります。対象のテクスチャは設定ファイルの NightTextures で増やせます",
             });
             view.DrawToggle("海面に波を重ねる", _settings.SeaEnabled.Value, -1, RowHeight,
                 value => _settings.SeaEnabled.Value = value);

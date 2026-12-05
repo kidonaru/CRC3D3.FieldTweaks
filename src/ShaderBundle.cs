@@ -21,17 +21,17 @@ namespace CRC3D3.FieldTweaks
             {
                 if (!File.Exists(path))
                 {
-                    Plugin.Log.LogError($"シェーダーバンドルが無いため、シェーダーを使う機能（かすめ角の影の補正・海面の波）を止めます: {path}");
+                    Plugin.Log.LogError($"シェーダーバンドルが無いため、シェーダーを使う機能（かすめ角の影の補正・海面の波・夜のライトマップのテクスチャの彩度調整）を止めます: {path}");
                     return result;
                 }
                 result._bundle = AssetBundle.LoadFromFile(path);
                 if (result._bundle == null)
-                    Plugin.Log.LogError($"シェーダーバンドルを読めないため、シェーダーを使う機能（かすめ角の影の補正・海面の波）を止めます: {path}");
+                    Plugin.Log.LogError($"シェーダーバンドルを読めないため、シェーダーを使う機能（かすめ角の影の補正・海面の波・夜のライトマップのテクスチャの彩度調整）を止めます: {path}");
             }
             catch (Exception e)
             {
                 // 例外を外へ出す形は採らない。Plugin.Awake が止まり、テクスチャの差し替えまで動かなくなる
-                Plugin.Log.LogError($"シェーダーバンドルの読み込みで例外が出たため、シェーダーを使う機能（かすめ角の影の補正・海面の波）を止めます: {path} ({e})");
+                Plugin.Log.LogError($"シェーダーバンドルの読み込みで例外が出たため、シェーダーを使う機能（かすめ角の影の補正・海面の波・夜のライトマップのテクスチャの彩度調整）を止めます: {path} ({e})");
             }
             return result;
         }

@@ -6,7 +6,7 @@ CRC 3D 3 のフィールドの見た目を直す BepInEx プラグインです�
 - 太陽の光とほぼ平行な壁に出る、影の縦縞を消す
 - 島の海面に、波の陰影・空の映り込み・光の照り返し・白波を重ねる
 - 朝夕の空と海が緑に濁らないよう、夕焼けの橙と昼の水色の間の色を足す
-- 夜と深夜のフィールドの青みを、ライトマップの色の彩度と明るさで抑える
+- 夜と深夜のフィールドの青みを、ライトマップの色の彩度と明るさで抑える。夜の観覧車の青みも、夜用に焼かれたライトマップのテクスチャの彩度で抑える
 
 ## 導入と使い方
 
@@ -31,7 +31,7 @@ CRC 3D 3 のフィールドの見た目を直す BepInEx プラグインです�
 - ビルド: `dotnet build -p:GameDir="D:\CRC 3D 3"`（ゲーム本体の DLL を参照するので、`GameDir` か環境変数 `GAME_DIR` が要る）
 - テスト: `dotnet test tests/CRC3D3.FieldTweaks.Tests`
 - 配備: `dotnet build -p:GameDir="D:\CRC 3D 3" -p:Deploy=true`（DLL・`textures\*.png`・`assets\Shaders\*` を `BepInEx\plugins\CRC3D3.FieldTweaks\` へコピーする。ゲームの起動中は DLL がロックされていて失敗する）
-- シェーダーのビルド: `powershell -File tools/build-shaders.ps1`。Unity 2022.3.62f2（ゲームと同じ版）をバッチモードで起動して、`unity/` のかすめ角の影の補正と海面の波（`CRC3D3/FieldTweaks/Sea`）のシェーダーを共有バンドル `crcfieldtweaks` にし、`assets/Shaders/` へ置く。Unity の場所は環境変数 `UNITY2022_EXE` で変えられる
+- シェーダーのビルド: `powershell -File tools/build-shaders.ps1`。Unity 2022.3.62f2（ゲームと同じ版）をバッチモードで起動して、`unity/` のかすめ角の影の補正・海面の波（`CRC3D3/FieldTweaks/Sea`）・ライトマップの彩度調整（`Hidden/CRC3D3/FieldTweaks/LightmapSaturation`）のシェーダーを共有バンドル `crcfieldtweaks` にし、`assets/Shaders/` へ置く。Unity の場所は環境変数 `UNITY2022_EXE` で変えられる
 - テクスチャの再生成: `python tools/gen_textures.py`（numpy と Pillow が要る）
 
 ### 同梱のテクスチャ
