@@ -5,7 +5,7 @@ using UnityEngine;
 namespace CRC3D3.FieldTweaks
 {
     /// <summary>
-    /// 背景のマテリアルが持つ夜のライトマップの掛け色について、彩度と明るさを設定の値へ変え、夜と深夜の青みを抑える
+    /// 背景のマテリアルが持つ夜のライトマップの掛け色について、彩度と明るさを設定の値へ変え、夜と深夜の青みを抑える。彩度を変えるのは青みがかった掛け色だけ
     /// </summary>
     internal sealed class NightLightmapColorFeature : IDisposable
     {
@@ -100,7 +100,9 @@ namespace CRC3D3.FieldTweaks
                     continue;
                 // 今のマテリアルの値から求める形は採らない。設定を変えるたびに調整が重なり、元の色へ戻せなくなる
                 var original = pair.Value;
-                var (r, g, b) = LightmapColorAdjust.Adjust(original.r, original.g, original.b, saturation, brightness);
+                // 暖色の掛け色まで彩度を変える形は採らない。夜に灯る窓の橙や黄が白っぽくなる
+                var colorSaturation = LightmapColorAdjust.IsBluish(original.r, original.b) ? saturation : 1f;
+                var (r, g, b) = LightmapColorAdjust.Adjust(original.r, original.g, original.b, colorSaturation, brightness);
                 pair.Key.SetColor(ColorId, new Color(r, g, b, original.a));
             }
             _applied = (saturation, brightness);

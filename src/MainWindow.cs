@@ -165,7 +165,7 @@ namespace CRC3D3.FieldTweaks
                 defaultValue = Settings.LightmapNightSaturationDefault,
                 value = _settings.LightmapNightSaturation.Value,
                 onChanged = value => _settings.LightmapNightSaturation.Value = value,
-                tooltip = "夜のライトマップの色味の彩度。1 でゲームのまま、0 で無彩色になります",
+                tooltip = "夜のライトマップの青みがかった色の彩度。1 でゲームのまま、0 で無彩色になります。窓の灯りなどの暖色は変えません",
             });
             view.DrawSliderValue(new GUIView.SliderOption
             {

@@ -67,5 +67,15 @@ namespace CRC3D3.FieldTweaks.Tests
             Assert.True(g >= 0f);
             Assert.True(b >= 0f);
         }
+
+        [Fact]
+        public void 青が赤より強い色だけを青みがかっていると判定する()
+        {
+            Assert.True(LightmapColorAdjust.IsBluish(NightR, NightB));
+            // 夜に灯る窓の橙
+            Assert.False(LightmapColorAdjust.IsBluish(1f, 0.32f));
+            // 白
+            Assert.False(LightmapColorAdjust.IsBluish(1f, 1f));
+        }
     }
 }

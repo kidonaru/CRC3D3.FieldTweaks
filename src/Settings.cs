@@ -121,7 +121,7 @@ namespace CRC3D3.FieldTweaks
             LightmapNightEnabled = config.Bind("Lightmap", "NightEnabled", true,
                 "夜と深夜のライトマップの色を調整します。無効にすると元の色へ戻します。");
             LightmapNightSaturation = config.Bind("Lightmap", "NightSaturation", LightmapNightSaturationDefault,
-                new ConfigDescription("夜のライトマップの色味の彩度。1 でゲームのまま、0 で無彩色になります。",
+                new ConfigDescription("夜のライトマップの青みがかった色の彩度。1 でゲームのまま、0 で無彩色になります。窓の灯りなどの暖色は変えません。",
                     new AcceptableValueRange<float>(0f, LightmapNightSaturationMax)));
             LightmapNightBrightness = config.Bind("Lightmap", "NightBrightness", LightmapNightBrightnessDefault,
                 new ConfigDescription("夜のライトマップの明るさ。1 でゲームのままです。",

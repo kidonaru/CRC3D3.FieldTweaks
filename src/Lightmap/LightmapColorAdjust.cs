@@ -25,6 +25,12 @@ namespace CRC3D3.FieldTweaks
                 Scale(b, luminance, saturation, brightness));
         }
 
+        /// <summary>青が赤より強い色なら true を返す。白や無彩色、橙や黄などの暖色は false になる</summary>
+        public static bool IsBluish(float r, float b)
+        {
+            return b > r;
+        }
+
         private static float Scale(float channel, float luminance, float saturation, float brightness)
         {
             return Math.Max(0f, (luminance + (channel - luminance) * saturation) * brightness);
