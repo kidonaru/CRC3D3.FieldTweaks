@@ -31,6 +31,7 @@ namespace CRC3D3.FieldTweaks
         private SeaOverlayFeature _seaOverlay;
         private TwilightSkyFixFeature _twilightSky;
         private TwilightSeaTintFeature _twilightSea;
+        private NightLightmapColorFeature _nightLightmap;
         private WindowManager _windowManager;
         private KeyBind _toggleKey;
         private bool _isWindowShown;
@@ -74,6 +75,7 @@ namespace CRC3D3.FieldTweaks
             _seaOverlay = CreateSeaOverlay();
             _twilightSky = new TwilightSkyFixFeature(_settings);
             _twilightSea = new TwilightSeaTintFeature(_settings);
+            _nightLightmap = new NightLightmapColorFeature(_settings);
             Log.LogInfo($"{MyPluginInfo.PLUGIN_NAME} {MyPluginInfo.PLUGIN_VERSION} を読み込みました");
         }
 
@@ -133,6 +135,16 @@ namespace CRC3D3.FieldTweaks
             {
                 Log.LogError($"朝夕の海の色の補正で例外が出たため、補正を止めます: {e}");
                 DisposeTwilightSea();
+            }
+
+            try
+            {
+                _nightLightmap?.Tick(Time.realtimeSinceStartup);
+            }
+            catch (Exception e)
+            {
+                Log.LogError($"夜のライトマップの色の調整で例外が出たため、調整を止めます: {e}");
+                DisposeNightLightmap();
             }
 
             try
@@ -233,6 +245,7 @@ namespace CRC3D3.FieldTweaks
             _seaOverlay = null;
             DisposeTwilightSky();
             DisposeTwilightSea();
+            DisposeNightLightmap();
             try
             {
                 _shaderBundle?.Dispose();
@@ -305,11 +318,25 @@ namespace CRC3D3.FieldTweaks
             _twilightSea = null;
         }
 
+        private void DisposeNightLightmap()
+        {
+            try
+            {
+                _nightLightmap?.Dispose();
+            }
+            catch (Exception e)
+            {
+                Log.LogError($"夜のライトマップの色の調整を解放できませんでした: {e}");
+            }
+            _nightLightmap = null;
+        }
+
         private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
             _replacer.RequestScan();
             _seaOverlay?.RequestScan();
             _twilightSea?.RequestScan();
+            _nightLightmap?.RequestScan();
 
             try
             {

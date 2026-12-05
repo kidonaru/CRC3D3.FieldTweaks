@@ -22,6 +22,10 @@ namespace CRC3D3.FieldTweaks
         public const float SeaCausticFocusDefault = 0.8f;
         public const float SeaCausticFocusMin = 0.1f;
         public const float SeaCausticFocusMax = 2f;
+        public const float LightmapNightSaturationDefault = 0.5f;
+        public const float LightmapNightSaturationMax = 2f;
+        public const float LightmapNightBrightnessDefault = 1f;
+        public const float LightmapNightBrightnessMax = 2f;
 
         public readonly ConfigEntry<bool> Enabled;
         public readonly ConfigEntry<string> DisabledMaterials;
@@ -48,6 +52,9 @@ namespace CRC3D3.FieldTweaks
         public readonly ConfigEntry<Color> TwilightSkyTopColor;
         public readonly ConfigEntry<Color> TwilightSkyHorizonColor;
         public readonly ConfigEntry<Color> TwilightSeaColor;
+        public readonly ConfigEntry<bool> LightmapNightEnabled;
+        public readonly ConfigEntry<float> LightmapNightSaturation;
+        public readonly ConfigEntry<float> LightmapNightBrightness;
 
         private readonly ConfigFile _config;
 
@@ -106,6 +113,14 @@ namespace CRC3D3.FieldTweaks
                 "朝夕の空の、地平の色。");
             TwilightSeaColor = config.Bind("Twilight", "SeaColor", new Color(0.3f, 0.5f, 1f),
                 "朝夕の海の昼側の色味。昼と夕方が混ざるほど、海の昼の色味をこの色へ寄せます。");
+            LightmapNightEnabled = config.Bind("Lightmap", "NightEnabled", true,
+                "夜と深夜のライトマップの色を調整します。無効にすると元の色へ戻します。");
+            LightmapNightSaturation = config.Bind("Lightmap", "NightSaturation", LightmapNightSaturationDefault,
+                new ConfigDescription("夜のライトマップの色味の彩度。1 でゲームのまま、0 で無彩色になります。",
+                    new AcceptableValueRange<float>(0f, LightmapNightSaturationMax)));
+            LightmapNightBrightness = config.Bind("Lightmap", "NightBrightness", LightmapNightBrightnessDefault,
+                new ConfigDescription("夜のライトマップの明るさ。1 でゲームのままです。",
+                    new AcceptableValueRange<float>(0f, LightmapNightBrightnessMax)));
             _config = config;
         }
 

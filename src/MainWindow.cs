@@ -10,7 +10,7 @@ namespace CRC3D3.FieldTweaks
     {
         private const int WindowId = 815378;
         private const int MinContentWidth = 260;
-        private const int MinContentHeight = 360;
+        private const int MinContentHeight = 435;
         private const int InitialRightMargin = 30;
         private const int InitialTop = 100;
 
@@ -27,6 +27,8 @@ namespace CRC3D3.FieldTweaks
         private const float SeaCausticScaleStep = 0.1f;
         private const float SeaNightGlowStep = 0.01f;
         private const float SeaCausticFocusStep = 0.05f;
+        private const float LightmapNightLabelWidth = 60f;
+        private const float LightmapNightStep = 0.01f;
 
         private readonly Plugin _plugin;
         private readonly Settings _settings;
@@ -149,6 +151,36 @@ namespace CRC3D3.FieldTweaks
             });
             view.DrawToggle("朝夕の空と海の緑を消す", _settings.TwilightEnabled.Value, -1, RowHeight,
                 value => _settings.TwilightEnabled.Value = value);
+            view.DrawToggle("夜のライトマップの青みを抑える", _settings.LightmapNightEnabled.Value, -1, RowHeight,
+                value => _settings.LightmapNightEnabled.Value = value);
+            view.DrawSliderValue(new GUIView.SliderOption
+            {
+                label = "彩度",
+                labelWidth = LightmapNightLabelWidth,
+                width = -1,
+                fieldType = FloatFieldType.F3,
+                min = 0f,
+                max = Settings.LightmapNightSaturationMax,
+                snapStep = LightmapNightStep,
+                defaultValue = Settings.LightmapNightSaturationDefault,
+                value = _settings.LightmapNightSaturation.Value,
+                onChanged = value => _settings.LightmapNightSaturation.Value = value,
+                tooltip = "夜のライトマップの色味の彩度。1 でゲームのまま、0 で無彩色になります",
+            });
+            view.DrawSliderValue(new GUIView.SliderOption
+            {
+                label = "明るさ",
+                labelWidth = LightmapNightLabelWidth,
+                width = -1,
+                fieldType = FloatFieldType.F3,
+                min = 0f,
+                max = Settings.LightmapNightBrightnessMax,
+                snapStep = LightmapNightStep,
+                defaultValue = Settings.LightmapNightBrightnessDefault,
+                value = _settings.LightmapNightBrightness.Value,
+                onChanged = value => _settings.LightmapNightBrightness.Value = value,
+                tooltip = "夜のライトマップの明るさ。1 でゲームのままです",
+            });
             view.DrawToggle("海面に波を重ねる", _settings.SeaEnabled.Value, -1, RowHeight,
                 value => _settings.SeaEnabled.Value = value);
             view.DrawSliderValue(new GUIView.SliderOption

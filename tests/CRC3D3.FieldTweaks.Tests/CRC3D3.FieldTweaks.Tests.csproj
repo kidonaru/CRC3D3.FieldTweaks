@@ -24,6 +24,7 @@
     <Compile Include="../../src/Shadow/GrazingFadeGate.cs" Link="Linked/Shadow/GrazingFadeGate.cs" />
     <Compile Include="../../src/Sea/MaterialSlots.cs" Link="Linked/Sea/MaterialSlots.cs" />
     <Compile Include="../../src/Sky/TwilightSkyKeys.cs" Link="Linked/Sky/TwilightSkyKeys.cs" />
+    <Compile Include="../../src/Lightmap/LightmapColorAdjust.cs" Link="Linked/Lightmap/LightmapColorAdjust.cs" />
   </ItemGroup>
 
 </Project>
