@@ -154,7 +154,7 @@ namespace CRC3D3.FieldTweaks
             });
             view.DrawToggle("朝夕の空と海の緑を消す", _settings.TwilightEnabled.Value, -1, RowHeight,
                 value => _settings.TwilightEnabled.Value = value);
-            view.DrawToggle("ライトマップの青みを抑える", _settings.LightmapEnabled.Value, -1, RowHeight,
+            view.DrawToggle("ライトマップの色調整", _settings.LightmapEnabled.Value, -1, RowHeight,
                 value => _settings.LightmapEnabled.Value = value);
             DrawLightmapTone(view, "昼", _settings.LightmapDaySaturation, _settings.LightmapDayBrightness,
                 Settings.LightmapSaturationDefault, "昼のライトマップの色の彩度。1 でゲームのまま、0 で無彩色になります");
