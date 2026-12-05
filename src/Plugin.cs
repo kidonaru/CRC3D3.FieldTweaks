@@ -29,7 +29,7 @@ namespace CRC3D3.FieldTweaks
         private ShaderBundle _shaderBundle;
         private GrazingShadowFadeFeature _grazingShadowFade;
         private SeaOverlayFeature _seaOverlay;
-        private TwilightSkyFixFeature _twilightSky;
+        private SkyGradientFeature _skyGradient;
         private TwilightSeaTintFeature _twilightSea;
         private LightmapColorFeature _lightmapColor;
         private NightLightmapTextureFeature _nightLightmapTexture;
@@ -74,7 +74,7 @@ namespace CRC3D3.FieldTweaks
             _shaderBundle = ShaderBundle.Load(Path.Combine(Path.GetDirectoryName(Info.Location), ShaderFolderName, ShaderBundleName));
             _grazingShadowFade = CreateGrazingShadowFade();
             _seaOverlay = CreateSeaOverlay();
-            _twilightSky = new TwilightSkyFixFeature(_settings);
+            _skyGradient = new SkyGradientFeature(_settings);
             _twilightSea = new TwilightSeaTintFeature(_settings);
             _lightmapColor = new LightmapColorFeature(_settings);
             _nightLightmapTexture = CreateNightLightmapTexture();
@@ -121,12 +121,12 @@ namespace CRC3D3.FieldTweaks
 
             try
             {
-                _twilightSky?.Tick();
+                _skyGradient?.Tick();
             }
             catch (Exception e)
             {
-                Log.LogError($"朝夕の空の色の補正で例外が出たため、補正を止めます: {e}");
-                DisposeTwilightSky();
+                Log.LogError($"空の色の書き換えで例外が出たため、書き換えを止めます: {e}");
+                DisposeSkyGradient();
             }
 
             try
@@ -255,7 +255,7 @@ namespace CRC3D3.FieldTweaks
                 Log.LogError($"海面の波を解放できませんでした: {e}");
             }
             _seaOverlay = null;
-            DisposeTwilightSky();
+            DisposeSkyGradient();
             DisposeTwilightSea();
             DisposeLightmapColor();
             DisposeNightLightmapTexture();
@@ -318,17 +318,17 @@ namespace CRC3D3.FieldTweaks
             }
         }
 
-        private void DisposeTwilightSky()
+        private void DisposeSkyGradient()
         {
             try
             {
-                _twilightSky?.Dispose();
+                _skyGradient?.Dispose();
             }
             catch (Exception e)
             {
-                Log.LogError($"朝夕の空の色の補正を解放できませんでした: {e}");
+                Log.LogError($"空の色の書き換えを解放できませんでした: {e}");
             }
-            _twilightSky = null;
+            _skyGradient = null;
         }
 
         private void DisposeTwilightSea()

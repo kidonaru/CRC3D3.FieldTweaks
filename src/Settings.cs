@@ -22,6 +22,8 @@ namespace CRC3D3.FieldTweaks
         public const float SeaCausticFocusDefault = 0.8f;
         public const float SeaCausticFocusMin = 0.1f;
         public const float SeaCausticFocusMax = 2f;
+        public const float NightSkyBlueDefault = 0.5f;
+        public const float NightSkyBlueMax = 1f;
         public const float LightmapDaySaturationDefault = 1f;
         public const float LightmapSunsetSaturationDefault = 0.3f;
         public const float LightmapNightSaturationDefault = 0.3f;
@@ -58,6 +60,10 @@ namespace CRC3D3.FieldTweaks
         public readonly ConfigEntry<Color> TwilightSkyHorizonColor;
         public readonly ConfigEntry<Color> TwilightDuskSkyColor;
         public readonly ConfigEntry<Color> TwilightSeaColor;
+        public readonly ConfigEntry<bool> NightSkyEnabled;
+        public readonly ConfigEntry<float> NightSkyBlue;
+        public readonly ConfigEntry<Color> NightSkyTopColor;
+        public readonly ConfigEntry<Color> NightSkyHorizonColor;
         public readonly ConfigEntry<bool> LightmapEnabled;
         public readonly ConfigEntry<float> LightmapDaySaturation;
         public readonly ConfigEntry<float> LightmapDayBrightness;
@@ -127,6 +133,15 @@ namespace CRC3D3.FieldTweaks
                 "日の出前・日の入り後の空の色。夜の紺と夕焼けの黄色の間で、空が暗い黄緑に濁るところへ足します。");
             TwilightSeaColor = config.Bind("Twilight", "SeaColor", new Color(0.3f, 0.5f, 1f),
                 "朝夕の海の昼側の色味。昼と夕方が混ざるほど、海の昼の色味をこの色へ寄せます。");
+            NightSkyEnabled = config.Bind("NightSky", "Enabled", true,
+                "夜の空を青くします。空を映す海も青くなります。無効にするとゲームの夜の色へ戻します。");
+            NightSkyBlue = config.Bind("NightSky", "Blue", NightSkyBlueDefault,
+                new ConfigDescription("夜空の青み。0 でゲームのまま、1 で設定の色になります。",
+                    new AcceptableValueRange<float>(0f, NightSkyBlueMax)));
+            NightSkyTopColor = config.Bind("NightSky", "TopColor", new Color(0.04f, 0.10f, 0.30f),
+                "夜空の、真上の色。");
+            NightSkyHorizonColor = config.Bind("NightSky", "HorizonColor", new Color(0.12f, 0.31f, 0.67f),
+                "夜空の、地平の色。地平より下の空にも使います。");
             LightmapEnabled = config.Bind("Lightmap", "Enabled", true,
                 "昼・夕方・夜のライトマップの色を調整します。無効にすると元の色へ戻します。");
             LightmapDaySaturation = config.Bind("Lightmap", "DaySaturation", LightmapDaySaturationDefault,

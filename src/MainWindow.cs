@@ -26,6 +26,8 @@ namespace CRC3D3.FieldTweaks
         private const float SeaCausticScaleStep = 0.1f;
         private const float SeaNightGlowStep = 0.01f;
         private const float SeaCausticFocusStep = 0.05f;
+        private const float NightSkyLabelWidth = 50f;
+        private const float NightSkyBlueStep = 0.01f;
         private const float LightmapLabelWidth = 80f;
         private const float LightmapStep = 0.01f;
         private const float TimeLabelWidth = 40f;
@@ -164,6 +166,25 @@ namespace CRC3D3.FieldTweaks
             DrawSection(view, "朝夕の空と海");
             view.DrawToggle("緑の濁りを消す", _settings.TwilightEnabled.Value, -1, RowHeight,
                 value => _settings.TwilightEnabled.Value = value);
+
+            DrawSection(view, "夜空");
+            view.DrawToggle("空を青くする", _settings.NightSkyEnabled.Value, -1, RowHeight,
+                value => _settings.NightSkyEnabled.Value = value);
+            view.SetEnabled(_settings.NightSkyEnabled.Value);
+            view.DrawSliderValue(new GUIView.SliderOption
+            {
+                label = "青み",
+                labelWidth = NightSkyLabelWidth,
+                width = -1,
+                fieldType = FloatFieldType.F3,
+                min = 0f,
+                max = Settings.NightSkyBlueMax,
+                snapStep = NightSkyBlueStep,
+                defaultValue = Settings.NightSkyBlueDefault,
+                value = _settings.NightSkyBlue.Value,
+                onChanged = value => _settings.NightSkyBlue.Value = value,
+                tooltip = "夜空の青み。0 でゲームのまま、1 で設定ファイルの色になります",
+            });
 
             DrawSection(view, "ライトマップの色");
             view.DrawToggle("色を調整する", _settings.LightmapEnabled.Value, -1, RowHeight,

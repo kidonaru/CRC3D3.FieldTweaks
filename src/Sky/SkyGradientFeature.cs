@@ -6,9 +6,9 @@ using UnityEngine;
 namespace CRC3D3.FieldTweaks
 {
     /// <summary>
-    /// ゲームの昼夜の空のグラデーションへ朝夕の間の色を足し、夜の紺から夕焼けを経て昼の水色へ移る途中で緑に濁るのを防ぐ
+    /// ゲームの昼夜の空のグラデーションを、夜の色と朝夕の中間キーで書き換え、設定が変わったら元へ戻して掛け直す
     /// </summary>
-    internal sealed class TwilightSkyFixFeature : IDisposable
+    internal sealed class SkyGradientFeature : IDisposable
     {
         private readonly Settings _settings;
         private readonly Dictionary<Gradient, GradientColorKey[]> _originals = new Dictionary<Gradient, GradientColorKey[]>();
@@ -16,13 +16,17 @@ namespace CRC3D3.FieldTweaks
         private bool _dirty = true;
 
         /// <summary>設定の変更を購読する。グラデーションは Tick で書き換える</summary>
-        public TwilightSkyFixFeature(Settings settings)
+        public SkyGradientFeature(Settings settings)
         {
             _settings = settings;
             _settings.TwilightEnabled.SettingChanged += OnSettingChanged;
             _settings.TwilightSkyTopColor.SettingChanged += OnSettingChanged;
             _settings.TwilightSkyHorizonColor.SettingChanged += OnSettingChanged;
             _settings.TwilightDuskSkyColor.SettingChanged += OnSettingChanged;
+            _settings.NightSkyEnabled.SettingChanged += OnSettingChanged;
+            _settings.NightSkyBlue.SettingChanged += OnSettingChanged;
+            _settings.NightSkyTopColor.SettingChanged += OnSettingChanged;
+            _settings.NightSkyHorizonColor.SettingChanged += OnSettingChanged;
         }
 
         /// <summary>昼夜の切り替えが入れ替わったか、設定が変わったときだけグラデーションを書き直す。毎フレーム呼んでよい</summary>
@@ -40,19 +44,24 @@ namespace CRC3D3.FieldTweaks
             _dirty = false;
 
             Restore();
-            if (cycle == null || !_settings.TwilightEnabled.Value)
+            var nightEnabled = _settings.NightSkyEnabled.Value;
+            var twilightEnabled = _settings.TwilightEnabled.Value;
+            if (cycle == null || (!nightEnabled && !twilightEnabled))
                 return;
 
-            var top = _settings.TwilightSkyTopColor.Value;
-            var horizon = _settings.TwilightSkyHorizonColor.Value;
-            var dusk = _settings.TwilightDuskSkyColor.Value;
+            var nightTop = nightEnabled ? ToKey(_settings.NightSkyTopColor.Value) : (SkyKey?)null;
+            var nightHorizon = nightEnabled ? ToKey(_settings.NightSkyHorizonColor.Value) : (SkyKey?)null;
+            var nightStrength = _settings.NightSkyBlue.Value;
+            var dayTop = twilightEnabled ? ToKey(_settings.TwilightSkyTopColor.Value) : (SkyKey?)null;
+            var dayHorizon = twilightEnabled ? ToKey(_settings.TwilightSkyHorizonColor.Value) : (SkyKey?)null;
+            var dusk = twilightEnabled ? ToKey(_settings.TwilightDuskSkyColor.Value) : (SkyKey?)null;
             foreach (var data in new[] { cycle._SkyVisualDataSunny, cycle._SkyVisualDataCloudy })
             {
                 if (data == null)
                     continue;
-                Patch(data._SkyboxTopColor, top, dusk);
-                Patch(data._SkyboxEquatorColor, horizon, dusk);
-                Patch(data._SkyboxGroundColor, horizon, dusk);
+                Patch(data._SkyboxTopColor, nightTop, nightStrength, dayTop, dusk);
+                Patch(data._SkyboxEquatorColor, nightHorizon, nightStrength, dayHorizon, dusk);
+                Patch(data._SkyboxGroundColor, nightHorizon, nightStrength, dayHorizon, dusk);
             }
         }
 
@@ -63,6 +72,10 @@ namespace CRC3D3.FieldTweaks
             _settings.TwilightSkyTopColor.SettingChanged -= OnSettingChanged;
             _settings.TwilightSkyHorizonColor.SettingChanged -= OnSettingChanged;
             _settings.TwilightDuskSkyColor.SettingChanged -= OnSettingChanged;
+            _settings.NightSkyEnabled.SettingChanged -= OnSettingChanged;
+            _settings.NightSkyBlue.SettingChanged -= OnSettingChanged;
+            _settings.NightSkyTopColor.SettingChanged -= OnSettingChanged;
+            _settings.NightSkyHorizonColor.SettingChanged -= OnSettingChanged;
             Restore();
             _cycle = null;
         }
@@ -72,7 +85,12 @@ namespace CRC3D3.FieldTweaks
             _dirty = true;
         }
 
-        private void Patch(Gradient gradient, Color dayMid, Color duskMid)
+        private static SkyKey ToKey(Color color)
+        {
+            return new SkyKey(0f, color.r, color.g, color.b);
+        }
+
+        private void Patch(Gradient gradient, SkyKey? night, float nightStrength, SkyKey? dayMid, SkyKey? duskMid)
         {
             // 共有 Gradient の再適用は採らない。中間キーが二重に増える
             if (gradient == null || _originals.ContainsKey(gradient))
@@ -83,14 +101,13 @@ namespace CRC3D3.FieldTweaks
             for (var i = 0; i < original.Length; i++)
                 keys[i] = new SkyKey(original[i].time, original[i].color.r, original[i].color.g, original[i].color.b);
 
-            var patched = TwilightSkyKeys.InsertMidKeys(keys,
-                new SkyKey(0f, dayMid.r, dayMid.g, dayMid.b), new SkyKey(0f, duskMid.r, duskMid.g, duskMid.b));
-            if (patched == null)
+            var composed = SkyGradientKeys.Compose(keys, night, nightStrength, dayMid, duskMid);
+            if (composed == null)
                 return;
 
-            var result = new GradientColorKey[patched.Count];
-            for (var i = 0; i < patched.Count; i++)
-                result[i] = new GradientColorKey(new Color(patched[i].R, patched[i].G, patched[i].B), patched[i].Time);
+            var result = new GradientColorKey[composed.Count];
+            for (var i = 0; i < composed.Count; i++)
+                result[i] = new GradientColorKey(new Color(composed[i].R, composed[i].G, composed[i].B), composed[i].Time);
             _originals[gradient] = original;
             gradient.colorKeys = result;
         }
