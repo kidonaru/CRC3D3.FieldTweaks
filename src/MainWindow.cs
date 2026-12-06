@@ -30,8 +30,6 @@ namespace CRC3D3.FieldTweaks
         private const float SeaHazeAngleStep = 0.5f;
         private const float NightSkyLabelWidth = 50f;
         private const float NightSkyStrengthStep = 0.01f;
-        private const float NightSkyPresetLabelWidth = 90f;
-        private const float NightSkyPresetButtonWidth = 50f;
         private const float StarsStep = 0.01f;
         private const float CloudsLabelWidth = 60f;
         private const float CloudsStep = 0.01f;
@@ -43,8 +41,21 @@ namespace CRC3D3.FieldTweaks
         private const float HoursPerDay = 24f;
         private const float DebugDefaultTime = 12f;
         private const float SectionSpace = 6f;
+        private const float TabSpace = 5f;
         private static readonly Color SectionColor = Color.white;
         private static GUIStyle _sectionStyle;
+
+        /// <summary>並びは TabTitles と同じ</summary>
+        private enum Tab
+        {
+            Sky,
+            Sea,
+            LightAndShadow,
+            Texture,
+            Debug,
+        }
+
+        private static readonly string[] TabTitles = { "空", "海", "光と影", "テクスチャ", "デバッグ" };
 
         private readonly Plugin _plugin;
         private readonly Settings _settings;
@@ -52,6 +63,8 @@ namespace CRC3D3.FieldTweaks
         private readonly GUIView _rootView = new GUIView();
         private readonly GUIView _contentView = new GUIView();
         private RectInt? _unsavedPlacement;
+        private Tab _selectedTab;
+        private float _tabScroll;
 
         public MainWindow(Plugin plugin, Settings settings, TextureReplacer replacer)
         {
@@ -149,27 +162,59 @@ namespace CRC3D3.FieldTweaks
             var view = _contentView;
             view.ResetLayout();
 
-            // マテリアルの一覧だけをスクロールさせる形は採らない。設定の行が増えるほど一覧の高さが削られ、窓の下限も行ごとに上げることになる
-            view.BeginScrollView();
-
-            DrawSection(view, "影");
-            view.DrawToggle("かすめ角の影を弱める", _settings.GrazingFadeEnabled.Value, -1, RowHeight,
-                value => _settings.GrazingFadeEnabled.Value = value);
-            view.SetEnabled(_settings.GrazingFadeEnabled.Value);
-            view.DrawSliderValue(new GUIView.SliderOption
+            var tabRect = view.GetDrawRect(-1, TabBarDrawer.TAB_HEIGHT);
+            // 右クリックを TabBarDrawer に渡す形は採らない。ドッキング用のタブメニューとして登録され、中身が無いまま閉じるだけになる
+            if (Event.current.type == EventType.MouseDown && Event.current.button == 1
+                && tabRect.Contains(Event.current.mousePosition))
+                Event.current.Use();
+            TabBarDrawer.Draw(WindowId, TabTitles, (int)_selectedTab, new TabBarDrawer.Geometry
             {
-                label = "幅",
-                labelWidth = GrazingFadeLabelWidth,
-                width = -1,
-                fieldType = FloatFieldType.F3,
-                min = Settings.GrazingFadeEndMin,
-                max = Settings.GrazingFadeEndMax,
-                snapStep = GrazingFadeEndStep,
-                defaultValue = GrazingFadeRange.DefaultEnd,
-                value = _settings.GrazingFadeEnd.Value,
-                onChanged = value => _settings.GrazingFadeEnd.Value = value,
-                tooltip = "面の法線と光の向きの内積がこの値より大きい面は変えません",
-            });
+                x = tabRect.x, y = tabRect.y, availableWidth = tabRect.width,
+                headerHeight = tabRect.yMax
+            }, ref _tabScroll, (index, _) => SelectTab((Tab)index), index => SelectTab((Tab)index));
+            view.NextElement(tabRect);
+            view.AddSpace(TabSpace);
+
+            // タブの中身ごとにスクロールさせない形（窓の高さに収める形）は採らない。窓を小さくしたときに下の行が押せなくなる
+            view.BeginScrollView();
+            switch (_selectedTab)
+            {
+                case Tab.Sky:
+                    DrawSkyTab(view);
+                    break;
+                case Tab.Sea:
+                    DrawSeaTab(view);
+                    break;
+                case Tab.LightAndShadow:
+                    DrawLightAndShadowTab(view);
+                    break;
+                case Tab.Texture:
+                    DrawTextureTab(view);
+                    break;
+                case Tab.Debug:
+                    DrawTimeDebug(view);
+                    break;
+            }
+
+            // 無効のまま次のフレームへ持ち越す形は採らない。スクロールバーまで操作できなくなる
+            view.SetEnabled(true);
+            view.EndScrollView();
+        }
+
+        private void SelectTab(Tab tab)
+        {
+            if (tab == _selectedTab)
+                return;
+            _selectedTab = tab;
+            // 前のタブのスクロール位置を引き継ぐ形は採らない。短いタブへ移ると、中身より下を見たまま何も表示されない
+            _contentView.scrollPosition = Vector2.zero;
+            GUI.FocusControl(null);
+            GUIUtility.keyboardControl = 0;
+            ColorPickerWindow.instance.Close();
+        }
+
+        private void DrawSkyTab(GUIView view)
+        {
             DrawSection(view, "朝夕の空と海");
             view.DrawToggle("緑の濁りを消す", _settings.TwilightEnabled.Value, -1, RowHeight,
                 value => _settings.TwilightEnabled.Value = value);
@@ -178,7 +223,6 @@ namespace CRC3D3.FieldTweaks
             view.DrawToggle("夜空の色を変える", _settings.NightSkyEnabled.Value, -1, RowHeight,
                 value => _settings.NightSkyEnabled.Value = value);
             view.SetEnabled(_settings.NightSkyEnabled.Value);
-            DrawNightSkyPresets(view);
             DrawNightSkyColor(view, "真上の色", "夜空の真上の色", _settings.NightSkyTopColor, "夜空の、真上の色");
             DrawNightSkyColor(view, "地平の色", "夜空の地平の色", _settings.NightSkyHorizonColor, "夜空の、地平の色。地平より下の空にも使います");
             view.DrawSliderValue(new GUIView.SliderOption
@@ -275,6 +319,28 @@ namespace CRC3D3.FieldTweaks
                 onChanged = value => _settings.CloudsNightSaturation.Value = value,
                 tooltip = "夜の雲の彩度。小さいほど青みが抜けて灰色に近づき、1 でゲームの雲の色のままになります",
             });
+        }
+
+        private void DrawLightAndShadowTab(GUIView view)
+        {
+            DrawSection(view, "影");
+            view.DrawToggle("かすめ角の影を弱める", _settings.GrazingFadeEnabled.Value, -1, RowHeight,
+                value => _settings.GrazingFadeEnabled.Value = value);
+            view.SetEnabled(_settings.GrazingFadeEnabled.Value);
+            view.DrawSliderValue(new GUIView.SliderOption
+            {
+                label = "幅",
+                labelWidth = GrazingFadeLabelWidth,
+                width = -1,
+                fieldType = FloatFieldType.F3,
+                min = Settings.GrazingFadeEndMin,
+                max = Settings.GrazingFadeEndMax,
+                snapStep = GrazingFadeEndStep,
+                defaultValue = GrazingFadeRange.DefaultEnd,
+                value = _settings.GrazingFadeEnd.Value,
+                onChanged = value => _settings.GrazingFadeEnd.Value = value,
+                tooltip = "面の法線と光の向きの内積がこの値より大きい面は変えません",
+            });
 
             DrawSection(view, "ライトマップの色");
             view.DrawToggle("色を調整する", _settings.LightmapEnabled.Value, -1, RowHeight,
@@ -301,6 +367,10 @@ namespace CRC3D3.FieldTweaks
                 onChanged = value => _settings.LightmapNightTextureSaturation.Value = value,
                 tooltip = "夜用に焼かれた観覧車のライトマップの彩度。1 でゲームのまま、0 で無彩色になります。対象のテクスチャは設定ファイルの NightTextures で増やせます",
             });
+        }
+
+        private void DrawSeaTab(GUIView view)
+        {
             DrawSection(view, "海面");
             view.DrawToggle("波を重ねる", _settings.SeaEnabled.Value, -1, RowHeight,
                 value => _settings.SeaEnabled.Value = value);
@@ -403,7 +473,10 @@ namespace CRC3D3.FieldTweaks
                 onChanged = value => _settings.SeaHazeAngle.Value = value,
                 tooltip = "水平線のかすみの幅（度）。海の見えている端から、この角度までかすませます",
             });
+        }
 
+        private void DrawTextureTab(GUIView view)
+        {
             DrawSection(view, "テクスチャの差し替え");
             view.BeginHorizontal();
             {
@@ -427,13 +500,6 @@ namespace CRC3D3.FieldTweaks
                 view.DrawLabel("Textures フォルダに PNG がありません", -1, RowHeight, textColor: Color.gray);
             foreach (var materialName in materialNames)
                 DrawMaterialRow(view, materialName);
-
-            DrawSection(view, "デバッグ");
-            DrawTimeDebug(view);
-
-            // 無効のまま次のフレームへ持ち越す形は採らない。スクロールバーまで操作できなくなる
-            view.SetEnabled(true);
-            view.EndScrollView();
         }
 
         private static GUIStyle SectionStyle
@@ -453,28 +519,6 @@ namespace CRC3D3.FieldTweaks
             view.AddSpace(SectionSpace);
             view.DrawLabel(title, -1, RowHeight, SectionColor, SectionStyle);
             view.DrawHorizontalLine(SectionColor);
-        }
-
-        private void DrawNightSkyPresets(GUIView view)
-        {
-            // 選んだプリセットを設定に保存する形は採らない。色を手で変えたあとも、選んだプリセットの名前が残る
-            var selected = NightSkyPresets.IndexOf(
-                SkyKeyColor.ToKey(_settings.NightSkyTopColor.Value), SkyKeyColor.ToKey(_settings.NightSkyHorizonColor.Value));
-            view.BeginHorizontal();
-            {
-                view.DrawLabel("プリセット", NightSkyPresetLabelWidth, RowHeight);
-                for (var i = 0; i < NightSkyPresets.All.Count; i++)
-                {
-                    var preset = NightSkyPresets.All[i];
-                    var color = i == selected ? GUIView.option.accentColor : (Color?)null;
-                    if (view.DrawButton(preset.Name, NightSkyPresetButtonWidth, RowHeight, true, color))
-                    {
-                        _settings.NightSkyTopColor.Value = SkyKeyColor.ToColor(preset.Top);
-                        _settings.NightSkyHorizonColor.Value = SkyKeyColor.ToColor(preset.Horizon);
-                    }
-                }
-            }
-            view.EndLayout();
         }
 
         private static void DrawNightSkyColor(GUIView view, string label, string pickerTitle,

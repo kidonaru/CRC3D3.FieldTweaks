@@ -48,6 +48,10 @@ namespace CRC3D3.FieldTweaks
         public const float LightmapNightTextureSaturationDefault = 0.4f;
         public const float LightmapNightTextureSaturationMax = 2f;
         public const string LightmapNightTexturesDefault = "crc_Ferriswheel_lit_night";
+        /// <summary>ゲームの空のグラデーションの、夜のキーの真上の色（晴れと曇りで同じ）</summary>
+        public static readonly Color NightSkyTopColorDefault = new Color(0.01f, 0.01f, 0.04f);
+        /// <summary>ゲームの空のグラデーションの、夜のキーの地平の色（晴れと曇りで同じ）</summary>
+        public static readonly Color NightSkyHorizonColorDefault = new Color(0.07f, 0.07f, 0.10f);
 
         public readonly ConfigEntry<bool> Enabled;
         public readonly ConfigEntry<string> DisabledMaterials;
@@ -168,9 +172,9 @@ namespace CRC3D3.FieldTweaks
             NightSkyStrength = config.Bind("NightSky", "Strength", NightSkyStrengthDefault,
                 new ConfigDescription("夜空の色の強さ。0 でゲームのまま、1 で設定の色になります。",
                     new AcceptableValueRange<float>(0f, NightSkyStrengthMax)));
-            NightSkyTopColor = config.Bind("NightSky", "TopColor", SkyKeyColor.ToColor(NightSkyPresets.Default.Top),
+            NightSkyTopColor = config.Bind("NightSky", "TopColor", NightSkyTopColorDefault,
                 "夜空の、真上の色。");
-            NightSkyHorizonColor = config.Bind("NightSky", "HorizonColor", SkyKeyColor.ToColor(NightSkyPresets.Default.Horizon),
+            NightSkyHorizonColor = config.Bind("NightSky", "HorizonColor", NightSkyHorizonColorDefault,
                 "夜空の、地平の色。地平より下の空にも使います。");
             StarsEnabled = config.Bind("Stars", "Enabled", true,
                 "夜空に星を描きます。暗くなりきってから現れ、雲の向こうと曇りの日には見えません。");
