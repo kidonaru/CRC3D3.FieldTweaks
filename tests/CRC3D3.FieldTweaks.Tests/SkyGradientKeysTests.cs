@@ -45,7 +45,7 @@ namespace CRC3D3.FieldTweaks.Tests
         }
 
         [Fact]
-        public void 夜だけ有効でも青み0なら何も変えない()
+        public void 夜だけ有効でも強さ0なら何も変えない()
         {
             Assert.Null(SkyGradientKeys.Compose(TopKeys(), NightSkyTop, 0f, null, null));
         }
@@ -60,7 +60,7 @@ namespace CRC3D3.FieldTweaks.Tests
         }
 
         [Fact]
-        public void 両方有効でも青み0なら朝夕だけ有効のときと一致する()
+        public void 両方有効でも強さ0なら朝夕だけ有効のときと一致する()
         {
             AssertKeysEqual(SkyGradientKeys.Compose(TopKeys(), null, 0f, TwilightTop, Dusk),
                 SkyGradientKeys.Compose(TopKeys(), NightSkyTop, 0f, TwilightTop, Dusk));
@@ -71,12 +71,12 @@ namespace CRC3D3.FieldTweaks.Tests
         [Theory]
         [InlineData(0.5f)]
         [InlineData(1f)]
-        public void 両方有効なら真上は先頭が夜の色になり夜と夕焼けの間に夕暮れのキーが入る(float blue)
+        public void 両方有効なら真上は先頭が夜の色になり夜と夕焼けの間に夕暮れのキーが入る(float strength)
         {
-            var result = SkyGradientKeys.Compose(TopKeys(), NightSkyTop, blue, TwilightTop, Dusk);
+            var result = SkyGradientKeys.Compose(TopKeys(), NightSkyTop, strength, TwilightTop, Dusk);
 
             Assert.NotNull(result);
-            AssertKeysEqual(new[] { NightSkyKeys.Tint(TopKeys(), NightSkyTop, blue)[0] }, new[] { result[0] });
+            AssertKeysEqual(new[] { NightSkyKeys.Tint(TopKeys(), NightSkyTop, strength)[0] }, new[] { result[0] });
             Assert.Equal(0.4625f, result[1].Time, 4);
             AssertColor(Dusk.R, Dusk.G, Dusk.B, result[1]);
             Assert.Equal(SunsetTop.Time, result[2].Time);
@@ -85,12 +85,12 @@ namespace CRC3D3.FieldTweaks.Tests
         [Theory]
         [InlineData(0.5f)]
         [InlineData(1f)]
-        public void 両方有効なら地平は先頭が夜の色になり夕焼けと昼の間の中間キーが残る(float blue)
+        public void 両方有効なら地平は先頭が夜の色になり夕焼けと昼の間の中間キーが残る(float strength)
         {
-            var result = SkyGradientKeys.Compose(HorizonKeys(), NightSkyHorizon, blue, TwilightHorizon, Dusk);
+            var result = SkyGradientKeys.Compose(HorizonKeys(), NightSkyHorizon, strength, TwilightHorizon, Dusk);
 
             Assert.NotNull(result);
-            AssertKeysEqual(new[] { NightSkyKeys.Tint(HorizonKeys(), NightSkyHorizon, blue)[0] }, new[] { result[0] });
+            AssertKeysEqual(new[] { NightSkyKeys.Tint(HorizonKeys(), NightSkyHorizon, strength)[0] }, new[] { result[0] });
             var mid = FindKeyAt(result, 0.5375f);
             AssertColor(TwilightHorizon.R, TwilightHorizon.G, TwilightHorizon.B, mid);
         }

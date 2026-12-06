@@ -9,7 +9,7 @@ namespace CRC3D3.FieldTweaks
     internal sealed class MainWindow : DockableWindowBase
     {
         private const int WindowId = 815378;
-        private const int MinContentWidth = 260;
+        private const int MinContentWidth = 345;
         private const int MinContentHeight = 360;
         private const int InitialRightMargin = 30;
         private const int InitialTop = 100;
@@ -27,7 +27,9 @@ namespace CRC3D3.FieldTweaks
         private const float SeaNightGlowStep = 0.01f;
         private const float SeaCausticFocusStep = 0.05f;
         private const float NightSkyLabelWidth = 50f;
-        private const float NightSkyBlueStep = 0.01f;
+        private const float NightSkyStrengthStep = 0.01f;
+        private const float NightSkyPresetLabelWidth = 90f;
+        private const float NightSkyPresetButtonWidth = 50f;
         private const float StarsStep = 0.01f;
         private const float LightmapLabelWidth = 80f;
         private const float LightmapStep = 0.01f;
@@ -169,24 +171,27 @@ namespace CRC3D3.FieldTweaks
                 value => _settings.TwilightEnabled.Value = value);
 
             DrawSection(view, "夜空");
-            view.DrawToggle("空を青くする", _settings.NightSkyEnabled.Value, -1, RowHeight,
+            view.DrawToggle("夜空の色を変える", _settings.NightSkyEnabled.Value, -1, RowHeight,
                 value => _settings.NightSkyEnabled.Value = value);
             view.SetEnabled(_settings.NightSkyEnabled.Value);
+            DrawNightSkyPresets(view);
+            DrawNightSkyColor(view, "真上の色", "夜空の真上の色", _settings.NightSkyTopColor, "夜空の、真上の色");
+            DrawNightSkyColor(view, "地平の色", "夜空の地平の色", _settings.NightSkyHorizonColor, "夜空の、地平の色。地平より下の空にも使います");
             view.DrawSliderValue(new GUIView.SliderOption
             {
-                label = "青み",
+                label = "強さ",
                 labelWidth = NightSkyLabelWidth,
                 width = -1,
                 fieldType = FloatFieldType.F3,
                 min = 0f,
-                max = Settings.NightSkyBlueMax,
-                snapStep = NightSkyBlueStep,
-                defaultValue = Settings.NightSkyBlueDefault,
-                value = _settings.NightSkyBlue.Value,
-                onChanged = value => _settings.NightSkyBlue.Value = value,
-                tooltip = "夜空の青み。0 でゲームのまま、1 で設定ファイルの色になります",
+                max = Settings.NightSkyStrengthMax,
+                snapStep = NightSkyStrengthStep,
+                defaultValue = Settings.NightSkyStrengthDefault,
+                value = _settings.NightSkyStrength.Value,
+                onChanged = value => _settings.NightSkyStrength.Value = value,
+                tooltip = "夜空の色の強さ。0 でゲームのまま、1 で上の色になります",
             });
-            // 空の青みのトグルで無効にしたまま描く形は採らない。空を青くしないときに星のトグルまで押せなくなる
+            // 夜空の色のトグルで無効にしたまま描く形は採らない。色を変えないときに星のトグルまで押せなくなる
             view.SetEnabled(true);
             view.DrawToggle("星を描く", _settings.StarsEnabled.Value, -1, RowHeight,
                 value => _settings.StarsEnabled.Value = value);
@@ -369,6 +374,36 @@ namespace CRC3D3.FieldTweaks
             view.AddSpace(SectionSpace);
             view.DrawLabel(title, -1, RowHeight, SectionColor, SectionStyle);
             view.DrawHorizontalLine(SectionColor);
+        }
+
+        private void DrawNightSkyPresets(GUIView view)
+        {
+            // 選んだプリセットを設定に保存する形は採らない。色を手で変えたあとも、選んだプリセットの名前が残る
+            var selected = NightSkyPresets.IndexOf(
+                SkyKeyColor.ToKey(_settings.NightSkyTopColor.Value), SkyKeyColor.ToKey(_settings.NightSkyHorizonColor.Value));
+            view.BeginHorizontal();
+            {
+                view.DrawLabel("プリセット", NightSkyPresetLabelWidth, RowHeight);
+                for (var i = 0; i < NightSkyPresets.All.Count; i++)
+                {
+                    var preset = NightSkyPresets.All[i];
+                    var color = i == selected ? GUIView.option.accentColor : (Color?)null;
+                    if (view.DrawButton(preset.Name, NightSkyPresetButtonWidth, RowHeight, true, color))
+                    {
+                        _settings.NightSkyTopColor.Value = SkyKeyColor.ToColor(preset.Top);
+                        _settings.NightSkyHorizonColor.Value = SkyKeyColor.ToColor(preset.Horizon);
+                    }
+                }
+            }
+            view.EndLayout();
+        }
+
+        private static void DrawNightSkyColor(GUIView view, string label, string pickerTitle,
+            BepInEx.Configuration.ConfigEntry<Color> entry, string tooltip)
+        {
+            // 行のラベルをそのまま同定に使う形は採らない。色の編集ウィンドウの見出しにも出るので、どの機能の色か分からなくなる
+            var fieldCache = view.GetColorFieldCache(pickerTitle, false);
+            view.DrawColor(fieldCache, entry.Value, (Color)entry.DefaultValue, color => entry.Value = color, label, tooltip);
         }
 
         private static void DrawLightmapTone(GUIView view, string timeName,

@@ -25,6 +25,7 @@
     <Compile Include="../../src/Sea/MaterialSlots.cs" Link="Linked/Sea/MaterialSlots.cs" />
     <Compile Include="../../src/Sky/TwilightSkyKeys.cs" Link="Linked/Sky/TwilightSkyKeys.cs" />
     <Compile Include="../../src/Sky/NightSkyKeys.cs" Link="Linked/Sky/NightSkyKeys.cs" />
+    <Compile Include="../../src/Sky/NightSkyPresets.cs" Link="Linked/Sky/NightSkyPresets.cs" />
     <Compile Include="../../src/Sky/SkyGradientKeys.cs" Link="Linked/Sky/SkyGradientKeys.cs" />
     <Compile Include="../../src/Sky/StarVisibility.cs" Link="Linked/Sky/StarVisibility.cs" />
     <Compile Include="../../src/Lightmap/LightmapColorAdjust.cs" Link="Linked/Lightmap/LightmapColorAdjust.cs" />

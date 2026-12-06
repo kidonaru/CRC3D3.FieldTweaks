@@ -35,6 +35,7 @@ namespace CRC3D3.FieldTweaks
             // 倍率を最初の Update まで入れない形は採らない。窓は Init で最小の大きさを決めるので、倍率 1 の大きさで作られる
             GUIScale.scale = UIScaleClient.Resolve(_settings.UIScale.Value);
             AddWindow(_mainWindow);
+            AddWindow(ColorPickerWindow.instance);
         }
 
         public override void Update()
@@ -117,13 +118,24 @@ namespace CRC3D3.FieldTweaks
         /// </summary>
         private void UpdateInputBlock()
         {
-            var isMouseOverWindow = _mainWindow.isShowWnd && MTEUtils.IsMouseOverWindowRect(_mainWindow.windowRect);
+            var isMouseOverWindow = IsMouseOverAnyWindow();
 
             UpdateCameraDragFromOutside(isMouseOverWindow);
 
             // ゲーム UI の入力もドラッグ中は通す形は採らない。ウィンドウの上でボタンを離したときに、裏のゲーム UI が押される
             UpdateCameraControl(isMouseOverWindow && !_isCameraDragFromOutside);
             UpdateUIInput(isMouseOverWindow);
+        }
+
+        private bool IsMouseOverAnyWindow()
+        {
+            // メインのウィンドウだけを見る形は採らない。色の編集ウィンドウの上の操作でカメラが動き、裏のゲーム UI が押される
+            foreach (var window in windows)
+            {
+                if (window.isShowWnd && MTEUtils.IsMouseOverWindowRect(window.windowRect))
+                    return true;
+            }
+            return false;
         }
 
         /// <summary>

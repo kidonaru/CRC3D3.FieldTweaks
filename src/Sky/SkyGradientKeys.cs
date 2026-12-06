@@ -19,7 +19,7 @@ namespace CRC3D3.FieldTweaks
                 keys = NightSkyKeys.Tint(keys, night.Value, nightStrength);
             if (dayMid.HasValue && duskMid.HasValue)
             {
-                // 中間キーを先に足して夜の色を後から掛ける形は採らない。緑の判定が、実際に混ざる青くした夜の色ではなく元の夜の色で行われる
+                // 中間キーを先に足して夜の色を後から掛ける形は採らない。緑の判定が、実際に混ざる書き換えた夜の色ではなく元の夜の色で行われる
                 var withMidKeys = TwilightSkyKeys.InsertMidKeys(keys, dayMid.Value, duskMid.Value);
                 if (withMidKeys != null)
                     keys = withMidKeys;

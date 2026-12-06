@@ -22,8 +22,8 @@ namespace CRC3D3.FieldTweaks
         public const float SeaCausticFocusDefault = 0.8f;
         public const float SeaCausticFocusMin = 0.1f;
         public const float SeaCausticFocusMax = 2f;
-        public const float NightSkyBlueDefault = 1f;
-        public const float NightSkyBlueMax = 1f;
+        public const float NightSkyStrengthDefault = 1f;
+        public const float NightSkyStrengthMax = 1f;
         public const float StarsBrightnessDefault = 1f;
         public const float StarsBrightnessMax = 2f;
         public const float StarsDensityDefault = 0.5f;
@@ -65,7 +65,7 @@ namespace CRC3D3.FieldTweaks
         public readonly ConfigEntry<Color> TwilightDuskSkyColor;
         public readonly ConfigEntry<Color> TwilightSeaColor;
         public readonly ConfigEntry<bool> NightSkyEnabled;
-        public readonly ConfigEntry<float> NightSkyBlue;
+        public readonly ConfigEntry<float> NightSkyStrength;
         public readonly ConfigEntry<Color> NightSkyTopColor;
         public readonly ConfigEntry<Color> NightSkyHorizonColor;
         public readonly ConfigEntry<bool> StarsEnabled;
@@ -103,7 +103,7 @@ namespace CRC3D3.FieldTweaks
                 new ConfigDescription("ウィンドウの表示倍率。", new AcceptableValueRange<float>(GUIScale.MinScale, GUIScale.MaxScale)));
             WindowX = config.Bind("Window", "X", -1, "ウィンドウの位置（左）。負の値なら画面の右寄せで開きます。");
             WindowY = config.Bind("Window", "Y", -1, "ウィンドウの位置（上）。負の値なら画面の右寄せで開きます。");
-            WindowWidth = config.Bind("Window", "Width", 320, "ウィンドウの幅。");
+            WindowWidth = config.Bind("Window", "Width", 345, "ウィンドウの幅。");
             WindowHeight = config.Bind("Window", "Height", 400, "ウィンドウの高さ。");
             GrazingFadeEnabled = config.Bind("Shadow", "GrazingFadeEnabled", true,
                 "光とほぼ平行な面で、メインライトの影を全影へ寄せて縞を消します。");
@@ -141,13 +141,13 @@ namespace CRC3D3.FieldTweaks
             TwilightSeaColor = config.Bind("Twilight", "SeaColor", new Color(0.3f, 0.5f, 1f),
                 "朝夕の海の昼側の色味。昼と夕方が混ざるほど、海の昼の色味をこの色へ寄せます。");
             NightSkyEnabled = config.Bind("NightSky", "Enabled", true,
-                "夜の空を、真上の紺から地平の淡い紫へのグラデーションにします。空を映す海の色も変わります。無効にするとゲームの夜の色へ戻します。");
-            NightSkyBlue = config.Bind("NightSky", "Blue", NightSkyBlueDefault,
-                new ConfigDescription("夜空の青み。0 でゲームのまま、1 で設定の色になります。",
-                    new AcceptableValueRange<float>(0f, NightSkyBlueMax)));
-            NightSkyTopColor = config.Bind("NightSky", "TopColor", new Color(0.08f, 0.14f, 0.21f),
+                "夜の空の色を変えます。空を映す海の色も変わります。無効にするとゲームの夜の色へ戻します。");
+            NightSkyStrength = config.Bind("NightSky", "Strength", NightSkyStrengthDefault,
+                new ConfigDescription("夜空の色の強さ。0 でゲームのまま、1 で設定の色になります。",
+                    new AcceptableValueRange<float>(0f, NightSkyStrengthMax)));
+            NightSkyTopColor = config.Bind("NightSky", "TopColor", SkyKeyColor.ToColor(NightSkyPresets.Default.Top),
                 "夜空の、真上の色。");
-            NightSkyHorizonColor = config.Bind("NightSky", "HorizonColor", new Color(0.33f, 0.32f, 0.38f),
+            NightSkyHorizonColor = config.Bind("NightSky", "HorizonColor", SkyKeyColor.ToColor(NightSkyPresets.Default.Horizon),
                 "夜空の、地平の色。地平より下の空にも使います。");
             StarsEnabled = config.Bind("Stars", "Enabled", true,
                 "夜空に星を描きます。暗くなりきってから現れ、雲の向こうと曇りの日には見えません。");

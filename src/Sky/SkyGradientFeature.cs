@@ -24,7 +24,7 @@ namespace CRC3D3.FieldTweaks
             _settings.TwilightSkyHorizonColor.SettingChanged += OnSettingChanged;
             _settings.TwilightDuskSkyColor.SettingChanged += OnSettingChanged;
             _settings.NightSkyEnabled.SettingChanged += OnSettingChanged;
-            _settings.NightSkyBlue.SettingChanged += OnSettingChanged;
+            _settings.NightSkyStrength.SettingChanged += OnSettingChanged;
             _settings.NightSkyTopColor.SettingChanged += OnSettingChanged;
             _settings.NightSkyHorizonColor.SettingChanged += OnSettingChanged;
         }
@@ -49,12 +49,12 @@ namespace CRC3D3.FieldTweaks
             if (cycle == null || (!nightEnabled && !twilightEnabled))
                 return;
 
-            var nightTop = nightEnabled ? ToKey(_settings.NightSkyTopColor.Value) : (SkyKey?)null;
-            var nightHorizon = nightEnabled ? ToKey(_settings.NightSkyHorizonColor.Value) : (SkyKey?)null;
-            var nightStrength = _settings.NightSkyBlue.Value;
-            var dayTop = twilightEnabled ? ToKey(_settings.TwilightSkyTopColor.Value) : (SkyKey?)null;
-            var dayHorizon = twilightEnabled ? ToKey(_settings.TwilightSkyHorizonColor.Value) : (SkyKey?)null;
-            var dusk = twilightEnabled ? ToKey(_settings.TwilightDuskSkyColor.Value) : (SkyKey?)null;
+            var nightTop = nightEnabled ? SkyKeyColor.ToKey(_settings.NightSkyTopColor.Value) : (SkyKey?)null;
+            var nightHorizon = nightEnabled ? SkyKeyColor.ToKey(_settings.NightSkyHorizonColor.Value) : (SkyKey?)null;
+            var nightStrength = _settings.NightSkyStrength.Value;
+            var dayTop = twilightEnabled ? SkyKeyColor.ToKey(_settings.TwilightSkyTopColor.Value) : (SkyKey?)null;
+            var dayHorizon = twilightEnabled ? SkyKeyColor.ToKey(_settings.TwilightSkyHorizonColor.Value) : (SkyKey?)null;
+            var dusk = twilightEnabled ? SkyKeyColor.ToKey(_settings.TwilightDuskSkyColor.Value) : (SkyKey?)null;
             foreach (var data in new[] { cycle._SkyVisualDataSunny, cycle._SkyVisualDataCloudy })
             {
                 if (data == null)
@@ -73,7 +73,7 @@ namespace CRC3D3.FieldTweaks
             _settings.TwilightSkyHorizonColor.SettingChanged -= OnSettingChanged;
             _settings.TwilightDuskSkyColor.SettingChanged -= OnSettingChanged;
             _settings.NightSkyEnabled.SettingChanged -= OnSettingChanged;
-            _settings.NightSkyBlue.SettingChanged -= OnSettingChanged;
+            _settings.NightSkyStrength.SettingChanged -= OnSettingChanged;
             _settings.NightSkyTopColor.SettingChanged -= OnSettingChanged;
             _settings.NightSkyHorizonColor.SettingChanged -= OnSettingChanged;
             Restore();
@@ -83,11 +83,6 @@ namespace CRC3D3.FieldTweaks
         private void OnSettingChanged(object sender, EventArgs e)
         {
             _dirty = true;
-        }
-
-        private static SkyKey ToKey(Color color)
-        {
-            return new SkyKey(0f, color.r, color.g, color.b);
         }
 
         private void Patch(Gradient gradient, SkyKey? night, float nightStrength, SkyKey? dayMid, SkyKey? duskMid)
