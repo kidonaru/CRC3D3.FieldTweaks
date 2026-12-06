@@ -41,6 +41,9 @@ namespace CRC3D3.FieldTweaks
         private const float TimeDragSensitivity = 0.01f;
         private const float HoursPerDay = 24f;
         private const float DebugDefaultTime = 12f;
+        /// <summary>フッターの時刻の固定の行数（切り替えと時刻）</summary>
+        private const int FooterRows = 2;
+        private const float FooterLineHeight = 1f;
         private const float SectionSpace = 6f;
         private const float TabSpace = 5f;
         private static readonly Color SectionColor = Color.white;
@@ -53,10 +56,9 @@ namespace CRC3D3.FieldTweaks
             Sea,
             LightAndShadow,
             Texture,
-            Debug,
         }
 
-        private static readonly string[] TabTitles = { "空", "海", "光と影", "テクスチャ", "デバッグ" };
+        private static readonly string[] TabTitles = { "空", "海", "光と影", "テクスチャ" };
 
         private readonly Plugin _plugin;
         private readonly Settings _settings;
@@ -177,7 +179,9 @@ namespace CRC3D3.FieldTweaks
             view.AddSpace(TabSpace);
 
             // タブの中身ごとにスクロールさせない形（窓の高さに収める形）は採らない。窓を小さくしたときに下の行が押せなくなる
-            view.BeginScrollView();
+            var footerHeight = FooterLineHeight + view.margin + (RowHeight + view.margin) * FooterRows;
+            var scrollHeight = view.viewRect.height - view.currentPos.y - view.padding.y * 2 - footerHeight;
+            view.BeginScrollView(-1, scrollHeight, GUIView.AutoScrollViewRect, false, true);
             switch (_selectedTab)
             {
                 case Tab.Sky:
@@ -192,14 +196,17 @@ namespace CRC3D3.FieldTweaks
                 case Tab.Texture:
                     DrawTextureTab(view);
                     break;
-                case Tab.Debug:
-                    DrawTimeDebug(view);
-                    break;
             }
 
             // 無効のまま次のフレームへ持ち越す形は採らない。スクロールバーまで操作できなくなる
             view.SetEnabled(true);
             view.EndScrollView();
+
+            // EndScrollView の後の位置から続けて描く形は採らない。ビューの原点が二重に足され、フッターが窓の下へはみ出す
+            view.currentPos = new Vector2(0f, view.viewRect.height - view.padding.y * 2 - footerHeight);
+            view.DrawHorizontalLine(Color.gray);
+            DrawTimeDebug(view);
+            view.SetEnabled(true);
         }
 
         private void SelectTab(Tab tab)

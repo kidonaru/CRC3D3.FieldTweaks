@@ -22,8 +22,8 @@ namespace CRC3D3.FieldTweaks
         public const float SeaCausticFocusDefault = 0.8f;
         public const float SeaCausticFocusMin = 0.1f;
         public const float SeaCausticFocusMax = 2f;
-        public const float SeaHazeDayDefault = 0.4f;
-        public const float SeaHazeTwilightDefault = 0.4f;
+        public const float SeaHazeDayDefault = 0f;
+        public const float SeaHazeTwilightDefault = 0f;
         public const float SeaHazeNightDefault = 0.9f;
         public const float SeaHazeStrengthMax = 1f;
         public const float SeaHazeAngleDefault = 4f;
