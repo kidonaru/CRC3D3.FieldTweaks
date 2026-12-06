@@ -31,7 +31,7 @@ namespace CRC3D3.FieldTweaks
         private const float NightSkyPresetLabelWidth = 90f;
         private const float NightSkyPresetButtonWidth = 50f;
         private const float StarsStep = 0.01f;
-        private const float CloudsLabelWidth = 50f;
+        private const float CloudsLabelWidth = 60f;
         private const float CloudsStep = 0.01f;
         private const float LightmapLabelWidth = 80f;
         private const float LightmapStep = 0.01f;
@@ -258,6 +258,20 @@ namespace CRC3D3.FieldTweaks
                 value = _settings.CloudsCoverage.Value,
                 onChanged = value => _settings.CloudsCoverage.Value = value,
                 tooltip = "雲の量。大きいほど空を覆います。曇りの日は、この値が小さくても雲が増えます",
+            });
+            view.DrawSliderValue(new GUIView.SliderOption
+            {
+                label = "夜の彩度",
+                labelWidth = CloudsLabelWidth,
+                width = -1,
+                fieldType = FloatFieldType.F3,
+                min = 0f,
+                max = Settings.CloudsNightSaturationMax,
+                snapStep = CloudsStep,
+                defaultValue = Settings.CloudsNightSaturationDefault,
+                value = _settings.CloudsNightSaturation.Value,
+                onChanged = value => _settings.CloudsNightSaturation.Value = value,
+                tooltip = "夜の雲の彩度。小さいほど青みが抜けて灰色に近づき、1 でゲームの雲の色のままになります",
             });
 
             DrawSection(view, "ライトマップの色");

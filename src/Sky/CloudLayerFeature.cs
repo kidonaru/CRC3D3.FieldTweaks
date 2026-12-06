@@ -146,7 +146,8 @@ namespace CRC3D3.FieldTweaks
                 LightStrength = light.Strength,
                 IsSun = light.IsSun,
                 LightColor = skybox.GetColor(light.IsSun ? SunColorId : MoonColorId),
-                CloudColor = skybox.GetColor(CloudColorId),
+                CloudColor = Desaturate(skybox.GetColor(CloudColorId),
+                    CloudNightSaturation.Resolve(_settings.CloudsNightSaturation.Value, light)),
                 TopColor = skybox.GetColor(TopColorId),
                 EquatorColor = skybox.GetColor(EquatorColorId),
                 Coverage = CloudCoverage.Resolve(_settings.CloudsCoverage.Value, cloudyWeight),
@@ -160,6 +161,13 @@ namespace CRC3D3.FieldTweaks
             _active = false;
             if (_renderError == null)
                 _renderError = error;
+        }
+
+        private static Color Desaturate(Color color, float saturation)
+        {
+            // 輝度を保つ灰色へ寄せる形は採らない。ゲームの夜の雲は輝度が夜空とほぼ同じで、彩度を下げると雲が空に溶けて見えなくなる
+            var value = color.maxColorComponent;
+            return Color.Lerp(new Color(value, value, value, color.a), color, saturation);
         }
 
         private static bool HasCloud(Material skybox)
