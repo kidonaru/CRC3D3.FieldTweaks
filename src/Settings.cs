@@ -52,8 +52,8 @@ namespace CRC3D3.FieldTweaks
         public const string LightmapNightTexturesDefault = "crc_Ferriswheel_lit_night";
         /// <summary>ゲームの晴れの空のグラデーションの、昼のキー（日が低い方）の真上の色</summary>
         public static readonly Color DaySkyTopColorDefault = new Color(0f, 0.58f, 0.75f);
-        /// <summary>ゲームの晴れの空のグラデーションの、昼のキーの地平の色</summary>
-        public static readonly Color DaySkyHorizonColorDefault = new Color(0.04f, 0.90f, 0.95f);
+        /// <summary>昼の空の地平の既定の色。ゲームの色（0.04, 0.90, 0.95）より淡い水色</summary>
+        public static readonly Color DaySkyHorizonColorDefault = new Color(0.698f, 0.867f, 1f);
         /// <summary>ゲームの晴れの空のグラデーションの、夕方のキーの真上の色</summary>
         public static readonly Color SunsetSkyTopColorDefault = new Color(1f, 0.83f, 0.43f);
         /// <summary>ゲームの晴れの空のグラデーションの、夕方のキーの地平の色</summary>
