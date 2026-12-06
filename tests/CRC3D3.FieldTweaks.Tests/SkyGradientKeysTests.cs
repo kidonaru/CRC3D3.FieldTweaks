@@ -16,7 +16,7 @@ namespace CRC3D3.FieldTweaks.Tests
         private static readonly SkyKey DayTop = new SkyKey(0.575f, 0f, 0.58f, 0.75f);
         private static readonly SkyKey DayTopLate = new SkyKey(0.842f, 0.01f, 0.55f, 0.81f);
 
-        // 既定の設定の色
+        // 設定する色の例
         private static readonly SkyKey NightSkyTop = new SkyKey(0f, 0.08f, 0.14f, 0.21f);
         private static readonly SkyKey NightSkyHorizon = new SkyKey(0f, 0.33f, 0.32f, 0.38f);
         private static readonly SkyKey TwilightTop = new SkyKey(0f, 0.55f, 0.62f, 0.85f);

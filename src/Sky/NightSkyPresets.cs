@@ -31,8 +31,8 @@ namespace CRC3D3.FieldTweaks
         /// <summary>先頭が設定の既定の色</summary>
         public static readonly IReadOnlyList<NightSkyPreset> All = new[]
         {
-            new NightSkyPreset("紫", new SkyKey(0f, 0.08f, 0.14f, 0.21f), new SkyKey(0f, 0.33f, 0.32f, 0.38f)),
             new NightSkyPreset("青", new SkyKey(0f, 0.025f, 0.055f, 0.17f), new SkyKey(0f, 0.095f, 0.19f, 0.385f)),
+            new NightSkyPreset("紫", new SkyKey(0f, 0.08f, 0.14f, 0.21f), new SkyKey(0f, 0.33f, 0.32f, 0.38f)),
         };
 
         public static NightSkyPreset Default => All[0];
