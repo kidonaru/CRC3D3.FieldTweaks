@@ -11,7 +11,7 @@ namespace CRC3D3.FieldTweaks.Tests
         private static readonly SkyKey DayTop = new SkyKey(0.575f, 0f, 0.58f, 0.75f);
 
         // 既定の夜空の真上の色
-        private static readonly SkyKey Night = new SkyKey(0f, 0.04f, 0.10f, 0.30f);
+        private static readonly SkyKey Night = new SkyKey(0f, 0.08f, 0.14f, 0.21f);
 
         private static SkyKey[] TopKeys() => new[] { NightTop, SunsetTop, DayTop };
 
@@ -36,7 +36,7 @@ namespace CRC3D3.FieldTweaks.Tests
         {
             var result = NightSkyKeys.Tint(TopKeys(), Night, 0.5f);
 
-            AssertColor(0.025f, 0.055f, 0.17f, result[0]);
+            AssertColor(0.045f, 0.075f, 0.125f, result[0]);
         }
 
         [Theory]

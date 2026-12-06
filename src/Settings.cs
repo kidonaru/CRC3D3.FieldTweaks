@@ -22,7 +22,7 @@ namespace CRC3D3.FieldTweaks
         public const float SeaCausticFocusDefault = 0.8f;
         public const float SeaCausticFocusMin = 0.1f;
         public const float SeaCausticFocusMax = 2f;
-        public const float NightSkyBlueDefault = 0.5f;
+        public const float NightSkyBlueDefault = 1f;
         public const float NightSkyBlueMax = 1f;
         public const float StarsBrightnessDefault = 1f;
         public const float StarsBrightnessMax = 2f;
@@ -141,13 +141,13 @@ namespace CRC3D3.FieldTweaks
             TwilightSeaColor = config.Bind("Twilight", "SeaColor", new Color(0.3f, 0.5f, 1f),
                 "朝夕の海の昼側の色味。昼と夕方が混ざるほど、海の昼の色味をこの色へ寄せます。");
             NightSkyEnabled = config.Bind("NightSky", "Enabled", true,
-                "夜の空を青くします。空を映す海も青くなります。無効にするとゲームの夜の色へ戻します。");
+                "夜の空を、真上の紺から地平の淡い紫へのグラデーションにします。空を映す海の色も変わります。無効にするとゲームの夜の色へ戻します。");
             NightSkyBlue = config.Bind("NightSky", "Blue", NightSkyBlueDefault,
                 new ConfigDescription("夜空の青み。0 でゲームのまま、1 で設定の色になります。",
                     new AcceptableValueRange<float>(0f, NightSkyBlueMax)));
-            NightSkyTopColor = config.Bind("NightSky", "TopColor", new Color(0.04f, 0.10f, 0.30f),
+            NightSkyTopColor = config.Bind("NightSky", "TopColor", new Color(0.08f, 0.14f, 0.21f),
                 "夜空の、真上の色。");
-            NightSkyHorizonColor = config.Bind("NightSky", "HorizonColor", new Color(0.12f, 0.31f, 0.67f),
+            NightSkyHorizonColor = config.Bind("NightSky", "HorizonColor", new Color(0.33f, 0.32f, 0.38f),
                 "夜空の、地平の色。地平より下の空にも使います。");
             StarsEnabled = config.Bind("Stars", "Enabled", true,
                 "夜空に星を描きます。暗くなりきってから現れ、雲の向こうと曇りの日には見えません。");

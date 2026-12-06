@@ -17,8 +17,8 @@ namespace CRC3D3.FieldTweaks.Tests
         private static readonly SkyKey DayTopLate = new SkyKey(0.842f, 0.01f, 0.55f, 0.81f);
 
         // 既定の設定の色
-        private static readonly SkyKey NightSkyTop = new SkyKey(0f, 0.04f, 0.10f, 0.30f);
-        private static readonly SkyKey NightSkyHorizon = new SkyKey(0f, 0.12f, 0.31f, 0.67f);
+        private static readonly SkyKey NightSkyTop = new SkyKey(0f, 0.08f, 0.14f, 0.21f);
+        private static readonly SkyKey NightSkyHorizon = new SkyKey(0f, 0.33f, 0.32f, 0.38f);
         private static readonly SkyKey TwilightTop = new SkyKey(0f, 0.55f, 0.62f, 0.85f);
         private static readonly SkyKey TwilightHorizon = new SkyKey(0f, 0.95f, 0.80f, 0.70f);
         private static readonly SkyKey Dusk = new SkyKey(0f, 0.30f, 0.22f, 0.45f);
@@ -39,7 +39,7 @@ namespace CRC3D3.FieldTweaks.Tests
 
             Assert.NotNull(result);
             Assert.Equal(TopKeys().Length, result.Count);
-            AssertColor(0.025f, 0.055f, 0.17f, result[0]);
+            AssertColor(0.045f, 0.075f, 0.125f, result[0]);
             Assert.Equal(NightTop.Time, result[0].Time);
             AssertKeysEqual(new[] { SunsetTop, DayTop, DayTopLate }, new[] { result[1], result[2], result[3] });
         }
