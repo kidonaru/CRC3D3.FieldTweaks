@@ -58,10 +58,10 @@ namespace CRC3D3.FieldTweaks
         public static readonly Color SunsetSkyTopColorDefault = new Color(1f, 0.83f, 0.43f);
         /// <summary>ゲームの晴れの空のグラデーションの、夕方のキーの地平の色</summary>
         public static readonly Color SunsetSkyHorizonColorDefault = new Color(1f, 0.53f, 0.16f);
-        /// <summary>ゲームの空のグラデーションの、夜のキーの真上の色（晴れと曇りで同じ）</summary>
-        public static readonly Color NightSkyTopColorDefault = new Color(0.01f, 0.01f, 0.04f);
-        /// <summary>ゲームの空のグラデーションの、夜のキーの地平の色（晴れと曇りで同じ）</summary>
-        public static readonly Color NightSkyHorizonColorDefault = new Color(0.07f, 0.07f, 0.10f);
+        /// <summary>夜空の真上の既定の色。ゲームの色（0.01, 0.01, 0.04）より明るい紺</summary>
+        public static readonly Color NightSkyTopColorDefault = new Color(0.024f, 0.055f, 0.169f);
+        /// <summary>夜空の地平の既定の色。ゲームの色（0.07, 0.07, 0.10）より青みのある紺</summary>
+        public static readonly Color NightSkyHorizonColorDefault = new Color(0.149f, 0.212f, 0.349f);
 
         public readonly ConfigEntry<bool> Enabled;
         public readonly ConfigEntry<string> DisabledMaterials;
