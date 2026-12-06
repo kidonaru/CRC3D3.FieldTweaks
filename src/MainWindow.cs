@@ -29,8 +29,8 @@ namespace CRC3D3.FieldTweaks
         private const float SeaHazeLabelWidth = 80f;
         private const float SeaHazeStrengthStep = 0.01f;
         private const float SeaHazeAngleStep = 0.5f;
-        private const float NightSkyLabelWidth = 50f;
-        private const float NightSkyStrengthStep = 0.01f;
+        private const float SkyLabelWidth = 50f;
+        private const float SkyColorStrengthStep = 0.01f;
         private const float StarsStep = 0.01f;
         private const float CloudsLabelWidth = 60f;
         private const float CloudsStep = 0.01f;
@@ -227,35 +227,39 @@ namespace CRC3D3.FieldTweaks
             view.DrawToggle("緑の濁りを消す", _settings.TwilightEnabled.Value, -1, RowHeight,
                 value => _settings.TwilightEnabled.Value = value);
 
-            DrawSection(view, "夜空");
-            view.DrawToggle("夜空の色を変える", _settings.NightSkyEnabled.Value, -1, RowHeight,
-                value => _settings.NightSkyEnabled.Value = value);
-            view.SetEnabled(_settings.NightSkyEnabled.Value);
-            DrawNightSkyColor(view, "真上の色", "夜空の真上の色", _settings.NightSkyTopColor, "夜空の、真上の色");
-            DrawNightSkyColor(view, "地平の色", "夜空の地平の色", _settings.NightSkyHorizonColor, "夜空の、地平の色。地平より下の空にも使います");
+            DrawSection(view, "空の色");
+            view.DrawToggle("空の色を変える", _settings.SkyColorEnabled.Value, -1, RowHeight,
+                value => _settings.SkyColorEnabled.Value = value);
+            view.SetEnabled(_settings.SkyColorEnabled.Value);
+            DrawSkyColor(view, "昼の真上", "昼の空の真上の色", _settings.DaySkyTopColor, "昼の空の、真上の色");
+            DrawSkyColor(view, "昼の地平", "昼の空の地平の色", _settings.DaySkyHorizonColor, "昼の空の、地平の色。地平より下の空にも使います。曇りの日の地平には効きません");
+            DrawSkyColor(view, "夕方の真上", "夕方の空の真上の色", _settings.SunsetSkyTopColor, "朝焼けと夕焼けの空の、真上の色");
+            DrawSkyColor(view, "夕方の地平", "夕方の空の地平の色", _settings.SunsetSkyHorizonColor, "朝焼けと夕焼けの空の、地平の色。地平より下の空にも使います。曇りの日の地平には効きません");
+            DrawSkyColor(view, "夜の真上", "夜空の真上の色", _settings.NightSkyTopColor, "夜空の、真上の色");
+            DrawSkyColor(view, "夜の地平", "夜空の地平の色", _settings.NightSkyHorizonColor, "夜空の、地平の色。地平より下の空にも使います");
             view.DrawSliderValue(new GUIView.SliderOption
             {
                 label = "強さ",
-                labelWidth = NightSkyLabelWidth,
+                labelWidth = SkyLabelWidth,
                 width = -1,
                 fieldType = FloatFieldType.F3,
                 min = 0f,
-                max = Settings.NightSkyStrengthMax,
-                snapStep = NightSkyStrengthStep,
-                defaultValue = Settings.NightSkyStrengthDefault,
-                value = _settings.NightSkyStrength.Value,
-                onChanged = value => _settings.NightSkyStrength.Value = value,
-                tooltip = "夜空の色の強さ。0 でゲームのまま、1 で上の色になります",
+                max = Settings.SkyColorStrengthMax,
+                snapStep = SkyColorStrengthStep,
+                defaultValue = Settings.SkyColorStrengthDefault,
+                value = _settings.SkyColorStrength.Value,
+                onChanged = value => _settings.SkyColorStrength.Value = value,
+                tooltip = "空の色の強さ。0 でゲームのまま、1 で上の色になります",
             });
-            // 夜空の色のトグルで無効にしたまま描く形は採らない。色を変えないときに星のトグルまで押せなくなる
-            view.SetEnabled(true);
+
+            DrawSection(view, "星");
             view.DrawToggle("星を描く", _settings.StarsEnabled.Value, -1, RowHeight,
                 value => _settings.StarsEnabled.Value = value);
             view.SetEnabled(_settings.StarsEnabled.Value);
             view.DrawSliderValue(new GUIView.SliderOption
             {
                 label = "明るさ",
-                labelWidth = NightSkyLabelWidth,
+                labelWidth = SkyLabelWidth,
                 width = -1,
                 fieldType = FloatFieldType.F3,
                 min = 0f,
@@ -269,7 +273,7 @@ namespace CRC3D3.FieldTweaks
             view.DrawSliderValue(new GUIView.SliderOption
             {
                 label = "量",
-                labelWidth = NightSkyLabelWidth,
+                labelWidth = SkyLabelWidth,
                 width = -1,
                 fieldType = FloatFieldType.F3,
                 min = 0f,
@@ -283,7 +287,7 @@ namespace CRC3D3.FieldTweaks
             view.DrawSliderValue(new GUIView.SliderOption
             {
                 label = "色づき",
-                labelWidth = NightSkyLabelWidth,
+                labelWidth = SkyLabelWidth,
                 width = -1,
                 fieldType = FloatFieldType.F3,
                 min = 0f,
@@ -540,7 +544,7 @@ namespace CRC3D3.FieldTweaks
             view.DrawHorizontalLine(SectionColor);
         }
 
-        private static void DrawNightSkyColor(GUIView view, string label, string pickerTitle,
+        private static void DrawSkyColor(GUIView view, string label, string pickerTitle,
             BepInEx.Configuration.ConfigEntry<Color> entry, string tooltip)
         {
             // 行のラベルをそのまま同定に使う形は採らない。色の編集ウィンドウの見出しにも出るので、どの機能の色か分からなくなる

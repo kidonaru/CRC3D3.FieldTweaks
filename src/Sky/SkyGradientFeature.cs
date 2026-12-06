@@ -6,7 +6,7 @@ using UnityEngine;
 namespace CRC3D3.FieldTweaks
 {
     /// <summary>
-    /// ゲームの昼夜の空のグラデーションを、夜の色と朝夕の中間キーで書き換え、設定が変わったら元へ戻して掛け直す
+    /// ゲームの昼夜の空のグラデーションを、昼・夕方・夜の色と朝夕の中間キーで書き換え、設定が変わったら元へ戻して掛け直す
     /// </summary>
     internal sealed class SkyGradientFeature : IDisposable
     {
@@ -23,8 +23,12 @@ namespace CRC3D3.FieldTweaks
             _settings.TwilightSkyTopColor.SettingChanged += OnSettingChanged;
             _settings.TwilightSkyHorizonColor.SettingChanged += OnSettingChanged;
             _settings.TwilightDuskSkyColor.SettingChanged += OnSettingChanged;
-            _settings.NightSkyEnabled.SettingChanged += OnSettingChanged;
-            _settings.NightSkyStrength.SettingChanged += OnSettingChanged;
+            _settings.SkyColorEnabled.SettingChanged += OnSettingChanged;
+            _settings.SkyColorStrength.SettingChanged += OnSettingChanged;
+            _settings.DaySkyTopColor.SettingChanged += OnSettingChanged;
+            _settings.DaySkyHorizonColor.SettingChanged += OnSettingChanged;
+            _settings.SunsetSkyTopColor.SettingChanged += OnSettingChanged;
+            _settings.SunsetSkyHorizonColor.SettingChanged += OnSettingChanged;
             _settings.NightSkyTopColor.SettingChanged += OnSettingChanged;
             _settings.NightSkyHorizonColor.SettingChanged += OnSettingChanged;
         }
@@ -44,25 +48,32 @@ namespace CRC3D3.FieldTweaks
             _dirty = false;
 
             Restore();
-            var nightEnabled = _settings.NightSkyEnabled.Value;
+            var colorEnabled = _settings.SkyColorEnabled.Value;
             var twilightEnabled = _settings.TwilightEnabled.Value;
-            if (cycle == null || (!nightEnabled && !twilightEnabled))
+            if (cycle == null || (!colorEnabled && !twilightEnabled))
                 return;
 
-            var nightTop = nightEnabled ? SkyKeyColor.ToKey(_settings.NightSkyTopColor.Value) : (SkyKey?)null;
-            var nightHorizon = nightEnabled ? SkyKeyColor.ToKey(_settings.NightSkyHorizonColor.Value) : (SkyKey?)null;
-            var nightStrength = _settings.NightSkyStrength.Value;
-            var dayTop = twilightEnabled ? SkyKeyColor.ToKey(_settings.TwilightSkyTopColor.Value) : (SkyKey?)null;
-            var dayHorizon = twilightEnabled ? SkyKeyColor.ToKey(_settings.TwilightSkyHorizonColor.Value) : (SkyKey?)null;
+            var top = colorEnabled
+                ? new SkyBandColors(
+                    SkyKeyColor.ToKey(_settings.DaySkyTopColor.Value),
+                    SkyKeyColor.ToKey(_settings.SunsetSkyTopColor.Value),
+                    SkyKeyColor.ToKey(_settings.NightSkyTopColor.Value))
+                : default;
+            var horizon = colorEnabled
+                ? new SkyBandColors(
+                    SkyKeyColor.ToKey(_settings.DaySkyHorizonColor.Value),
+                    SkyKeyColor.ToKey(_settings.SunsetSkyHorizonColor.Value),
+                    SkyKeyColor.ToKey(_settings.NightSkyHorizonColor.Value))
+                : default;
+            var strength = _settings.SkyColorStrength.Value;
+            var twilightTop = twilightEnabled ? SkyKeyColor.ToKey(_settings.TwilightSkyTopColor.Value) : (SkyKey?)null;
+            var twilightHorizon = twilightEnabled ? SkyKeyColor.ToKey(_settings.TwilightSkyHorizonColor.Value) : (SkyKey?)null;
             var dusk = twilightEnabled ? SkyKeyColor.ToKey(_settings.TwilightDuskSkyColor.Value) : (SkyKey?)null;
-            foreach (var data in new[] { cycle._SkyVisualDataSunny, cycle._SkyVisualDataCloudy })
-            {
-                if (data == null)
-                    continue;
-                Patch(data._SkyboxTopColor, nightTop, nightStrength, dayTop, dusk);
-                Patch(data._SkyboxEquatorColor, nightHorizon, nightStrength, dayHorizon, dusk);
-                Patch(data._SkyboxGroundColor, nightHorizon, nightStrength, dayHorizon, dusk);
-            }
+            var sunny = cycle._SkyVisualDataSunny;
+            var cloudy = cycle._SkyVisualDataCloudy;
+            PatchWeathers(sunny?._SkyboxTopColor, cloudy?._SkyboxTopColor, top, strength, twilightTop, dusk);
+            PatchWeathers(sunny?._SkyboxEquatorColor, cloudy?._SkyboxEquatorColor, horizon, strength, twilightHorizon, dusk);
+            PatchWeathers(sunny?._SkyboxGroundColor, cloudy?._SkyboxGroundColor, horizon, strength, twilightHorizon, dusk);
         }
 
         /// <summary>購読を外し、書き換えたグラデーションを元に戻す。複数回呼び出してよい</summary>
@@ -72,8 +83,12 @@ namespace CRC3D3.FieldTweaks
             _settings.TwilightSkyTopColor.SettingChanged -= OnSettingChanged;
             _settings.TwilightSkyHorizonColor.SettingChanged -= OnSettingChanged;
             _settings.TwilightDuskSkyColor.SettingChanged -= OnSettingChanged;
-            _settings.NightSkyEnabled.SettingChanged -= OnSettingChanged;
-            _settings.NightSkyStrength.SettingChanged -= OnSettingChanged;
+            _settings.SkyColorEnabled.SettingChanged -= OnSettingChanged;
+            _settings.SkyColorStrength.SettingChanged -= OnSettingChanged;
+            _settings.DaySkyTopColor.SettingChanged -= OnSettingChanged;
+            _settings.DaySkyHorizonColor.SettingChanged -= OnSettingChanged;
+            _settings.SunsetSkyTopColor.SettingChanged -= OnSettingChanged;
+            _settings.SunsetSkyHorizonColor.SettingChanged -= OnSettingChanged;
             _settings.NightSkyTopColor.SettingChanged -= OnSettingChanged;
             _settings.NightSkyHorizonColor.SettingChanged -= OnSettingChanged;
             Restore();
@@ -85,7 +100,18 @@ namespace CRC3D3.FieldTweaks
             _dirty = true;
         }
 
-        private void Patch(Gradient gradient, SkyKey? night, float nightStrength, SkyKey? dayMid, SkyKey? duskMid)
+        private void PatchWeathers(Gradient sunny, Gradient cloudy, SkyBandColors bands, float strength, SkyKey? dayMid, SkyKey? duskMid)
+        {
+            var sunnyOriginal = sunny != null ? OriginalKeys(sunny) : null;
+            Patch(sunny, bands, strength, dayMid, duskMid);
+            if (cloudy == null)
+                return;
+            // 曇りへも昼と夕方の色をそのまま掛ける形は採らない。曇りの地平は灰色で、ゲームの晴れの色のままの既定でも曇りの日の地平が晴れの色になる
+            var cloudyBands = SameKeys(OriginalKeys(cloudy), sunnyOriginal) ? bands : new SkyBandColors(null, null, bands.Night);
+            Patch(cloudy, cloudyBands, strength, dayMid, duskMid);
+        }
+
+        private void Patch(Gradient gradient, SkyBandColors bands, float strength, SkyKey? dayMid, SkyKey? duskMid)
         {
             // 共有 Gradient の再適用は採らない。中間キーが二重に増える
             if (gradient == null || _originals.ContainsKey(gradient))
@@ -96,7 +122,7 @@ namespace CRC3D3.FieldTweaks
             for (var i = 0; i < original.Length; i++)
                 keys[i] = new SkyKey(original[i].time, original[i].color.r, original[i].color.g, original[i].color.b);
 
-            var composed = SkyGradientKeys.Compose(keys, night, nightStrength, dayMid, duskMid);
+            var composed = SkyGradientKeys.Compose(keys, bands, strength, dayMid, duskMid);
             if (composed == null)
                 return;
 
@@ -105,6 +131,26 @@ namespace CRC3D3.FieldTweaks
                 result[i] = new GradientColorKey(new Color(composed[i].R, composed[i].G, composed[i].B), composed[i].Time);
             _originals[gradient] = original;
             gradient.colorKeys = result;
+        }
+
+        private GradientColorKey[] OriginalKeys(Gradient gradient)
+        {
+            return _originals.TryGetValue(gradient, out var keys) ? keys : gradient.colorKeys;
+        }
+
+        private static bool SameKeys(GradientColorKey[] a, GradientColorKey[] b)
+        {
+            if (a == null || b == null || a.Length != b.Length)
+                return false;
+            for (var i = 0; i < a.Length; i++)
+            {
+                // Color の != は採らない。近似比較なので、わずかに違う曇りのキーまで晴れと同じとみなす
+                var ca = a[i].color;
+                var cb = b[i].color;
+                if (a[i].time != b[i].time || ca.r != cb.r || ca.g != cb.g || ca.b != cb.b)
+                    return false;
+            }
+            return true;
         }
 
         private void Restore()

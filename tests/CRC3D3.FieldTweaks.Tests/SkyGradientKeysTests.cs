@@ -23,19 +23,23 @@ namespace CRC3D3.FieldTweaks.Tests
         private static readonly SkyKey TwilightHorizon = new SkyKey(0f, 0.95f, 0.80f, 0.70f);
         private static readonly SkyKey Dusk = new SkyKey(0f, 0.30f, 0.22f, 0.45f);
 
+        private static readonly SkyBandColors NoBands = default;
+
+        private static SkyBandColors NightOnly(SkyKey night) => new SkyBandColors(null, null, night);
+
         private static SkyKey[] TopKeys() => new[] { NightTop, SunsetTop, DayTop, DayTopLate };
         private static SkyKey[] HorizonKeys() => new[] { Night, Sunset, Day };
 
         [Fact]
         public void 夜も朝夕も無効なら何も変えない()
         {
-            Assert.Null(SkyGradientKeys.Compose(TopKeys(), null, 1f, null, null));
+            Assert.Null(SkyGradientKeys.Compose(TopKeys(), NoBands, 1f, null, null));
         }
 
         [Fact]
         public void 夜だけ有効なら先頭のキーだけが変わる()
         {
-            var result = SkyGradientKeys.Compose(TopKeys(), NightSkyTop, 0.5f, null, null);
+            var result = SkyGradientKeys.Compose(TopKeys(), NightOnly(NightSkyTop), 0.5f, null, null);
 
             Assert.NotNull(result);
             Assert.Equal(TopKeys().Length, result.Count);
@@ -47,25 +51,25 @@ namespace CRC3D3.FieldTweaks.Tests
         [Fact]
         public void 夜だけ有効でも強さ0なら何も変えない()
         {
-            Assert.Null(SkyGradientKeys.Compose(TopKeys(), NightSkyTop, 0f, null, null));
+            Assert.Null(SkyGradientKeys.Compose(TopKeys(), NightOnly(NightSkyTop), 0f, null, null));
         }
 
         [Fact]
         public void 朝夕だけ有効なら中間キーを足した結果と一致する()
         {
             AssertKeysEqual(TwilightSkyKeys.InsertMidKeys(TopKeys(), TwilightTop, Dusk),
-                SkyGradientKeys.Compose(TopKeys(), null, 1f, TwilightTop, Dusk));
+                SkyGradientKeys.Compose(TopKeys(), NoBands, 1f, TwilightTop, Dusk));
             AssertKeysEqual(TwilightSkyKeys.InsertMidKeys(HorizonKeys(), TwilightHorizon, Dusk),
-                SkyGradientKeys.Compose(HorizonKeys(), null, 1f, TwilightHorizon, Dusk));
+                SkyGradientKeys.Compose(HorizonKeys(), NoBands, 1f, TwilightHorizon, Dusk));
         }
 
         [Fact]
         public void 両方有効でも強さ0なら朝夕だけ有効のときと一致する()
         {
-            AssertKeysEqual(SkyGradientKeys.Compose(TopKeys(), null, 0f, TwilightTop, Dusk),
-                SkyGradientKeys.Compose(TopKeys(), NightSkyTop, 0f, TwilightTop, Dusk));
-            AssertKeysEqual(SkyGradientKeys.Compose(HorizonKeys(), null, 0f, TwilightHorizon, Dusk),
-                SkyGradientKeys.Compose(HorizonKeys(), NightSkyHorizon, 0f, TwilightHorizon, Dusk));
+            AssertKeysEqual(SkyGradientKeys.Compose(TopKeys(), NoBands, 0f, TwilightTop, Dusk),
+                SkyGradientKeys.Compose(TopKeys(), NightOnly(NightSkyTop), 0f, TwilightTop, Dusk));
+            AssertKeysEqual(SkyGradientKeys.Compose(HorizonKeys(), NoBands, 0f, TwilightHorizon, Dusk),
+                SkyGradientKeys.Compose(HorizonKeys(), NightOnly(NightSkyHorizon), 0f, TwilightHorizon, Dusk));
         }
 
         [Theory]
@@ -73,10 +77,10 @@ namespace CRC3D3.FieldTweaks.Tests
         [InlineData(1f)]
         public void 両方有効なら真上は先頭が夜の色になり夜と夕焼けの間に夕暮れのキーが入る(float strength)
         {
-            var result = SkyGradientKeys.Compose(TopKeys(), NightSkyTop, strength, TwilightTop, Dusk);
+            var result = SkyGradientKeys.Compose(TopKeys(), NightOnly(NightSkyTop), strength, TwilightTop, Dusk);
 
             Assert.NotNull(result);
-            AssertKeysEqual(new[] { NightSkyKeys.Tint(TopKeys(), NightSkyTop, strength)[0] }, new[] { result[0] });
+            AssertKeysEqual(new[] { SkyBandKeys.Tint(TopKeys(), NightOnly(NightSkyTop), strength)[0] }, new[] { result[0] });
             Assert.Equal(0.4625f, result[1].Time, 4);
             AssertColor(Dusk.R, Dusk.G, Dusk.B, result[1]);
             Assert.Equal(SunsetTop.Time, result[2].Time);
@@ -87,10 +91,10 @@ namespace CRC3D3.FieldTweaks.Tests
         [InlineData(1f)]
         public void 両方有効なら地平は先頭が夜の色になり夕焼けと昼の間の中間キーが残る(float strength)
         {
-            var result = SkyGradientKeys.Compose(HorizonKeys(), NightSkyHorizon, strength, TwilightHorizon, Dusk);
+            var result = SkyGradientKeys.Compose(HorizonKeys(), NightOnly(NightSkyHorizon), strength, TwilightHorizon, Dusk);
 
             Assert.NotNull(result);
-            AssertKeysEqual(new[] { NightSkyKeys.Tint(HorizonKeys(), NightSkyHorizon, strength)[0] }, new[] { result[0] });
+            AssertKeysEqual(new[] { SkyBandKeys.Tint(HorizonKeys(), NightOnly(NightSkyHorizon), strength)[0] }, new[] { result[0] });
             var mid = FindKeyAt(result, 0.5375f);
             AssertColor(TwilightHorizon.R, TwilightHorizon.G, TwilightHorizon.B, mid);
         }
@@ -99,14 +103,25 @@ namespace CRC3D3.FieldTweaks.Tests
         public void 中間キーを足す区間が無くても夜の色は残る()
         {
             var keys = new[] { Night, Sunset };
-            Assert.Null(TwilightSkyKeys.InsertMidKeys(NightSkyKeys.Tint(keys, NightSkyHorizon, 1f), TwilightHorizon, Dusk));
+            Assert.Null(TwilightSkyKeys.InsertMidKeys(SkyBandKeys.Tint(keys, NightOnly(NightSkyHorizon), 1f), TwilightHorizon, Dusk));
 
-            var result = SkyGradientKeys.Compose(keys, NightSkyHorizon, 1f, TwilightHorizon, Dusk);
+            var result = SkyGradientKeys.Compose(keys, NightOnly(NightSkyHorizon), 1f, TwilightHorizon, Dusk);
 
             Assert.NotNull(result);
             Assert.Equal(2, result.Count);
             AssertColor(NightSkyHorizon.R, NightSkyHorizon.G, NightSkyHorizon.B, result[0]);
             AssertKeysEqual(new[] { Sunset }, new[] { result[1] });
+        }
+
+        [Fact]
+        public void 夕方を青へ変えると夕方と昼の間に中間キーを足さない()
+        {
+            var blueSunset = new SkyKey(0f, 0.2f, 0.5f, 1f);
+            var bands = new SkyBandColors(null, blueSunset, null);
+
+            var result = SkyGradientKeys.Compose(HorizonKeys(), bands, 1f, TwilightHorizon, Dusk);
+
+            AssertKeysEqual(SkyBandKeys.Tint(HorizonKeys(), bands, 1f), result);
         }
 
         private static SkyKey FindKeyAt(IReadOnlyList<SkyKey> keys, float time)

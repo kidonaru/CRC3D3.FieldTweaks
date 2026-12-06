@@ -29,8 +29,8 @@ namespace CRC3D3.FieldTweaks
         public const float SeaHazeAngleDefault = 4f;
         public const float SeaHazeAngleMin = 0.5f;
         public const float SeaHazeAngleMax = 15f;
-        public const float NightSkyStrengthDefault = 1f;
-        public const float NightSkyStrengthMax = 1f;
+        public const float SkyColorStrengthDefault = 1f;
+        public const float SkyColorStrengthMax = 1f;
         public const float StarsBrightnessDefault = 1f;
         public const float StarsBrightnessMax = 2f;
         public const float StarsDensityDefault = 0.5f;
@@ -50,6 +50,14 @@ namespace CRC3D3.FieldTweaks
         public const float LightmapNightTextureSaturationDefault = 0.4f;
         public const float LightmapNightTextureSaturationMax = 2f;
         public const string LightmapNightTexturesDefault = "crc_Ferriswheel_lit_night";
+        /// <summary>ゲームの晴れの空のグラデーションの、昼のキー（日が低い方）の真上の色</summary>
+        public static readonly Color DaySkyTopColorDefault = new Color(0f, 0.58f, 0.75f);
+        /// <summary>ゲームの晴れの空のグラデーションの、昼のキーの地平の色</summary>
+        public static readonly Color DaySkyHorizonColorDefault = new Color(0.04f, 0.90f, 0.95f);
+        /// <summary>ゲームの晴れの空のグラデーションの、夕方のキーの真上の色</summary>
+        public static readonly Color SunsetSkyTopColorDefault = new Color(1f, 0.83f, 0.43f);
+        /// <summary>ゲームの晴れの空のグラデーションの、夕方のキーの地平の色</summary>
+        public static readonly Color SunsetSkyHorizonColorDefault = new Color(1f, 0.53f, 0.16f);
         /// <summary>ゲームの空のグラデーションの、夜のキーの真上の色（晴れと曇りで同じ）</summary>
         public static readonly Color NightSkyTopColorDefault = new Color(0.01f, 0.01f, 0.04f);
         /// <summary>ゲームの空のグラデーションの、夜のキーの地平の色（晴れと曇りで同じ）</summary>
@@ -85,8 +93,12 @@ namespace CRC3D3.FieldTweaks
         public readonly ConfigEntry<Color> TwilightSkyHorizonColor;
         public readonly ConfigEntry<Color> TwilightDuskSkyColor;
         public readonly ConfigEntry<Color> TwilightSeaColor;
-        public readonly ConfigEntry<bool> NightSkyEnabled;
-        public readonly ConfigEntry<float> NightSkyStrength;
+        public readonly ConfigEntry<bool> SkyColorEnabled;
+        public readonly ConfigEntry<float> SkyColorStrength;
+        public readonly ConfigEntry<Color> DaySkyTopColor;
+        public readonly ConfigEntry<Color> DaySkyHorizonColor;
+        public readonly ConfigEntry<Color> SunsetSkyTopColor;
+        public readonly ConfigEntry<Color> SunsetSkyHorizonColor;
         public readonly ConfigEntry<Color> NightSkyTopColor;
         public readonly ConfigEntry<Color> NightSkyHorizonColor;
         public readonly ConfigEntry<bool> StarsEnabled;
@@ -177,11 +189,19 @@ namespace CRC3D3.FieldTweaks
                 "日の出前・日の入り後の空の色。夜の紺と夕焼けの黄色の間で、空が暗い黄緑に濁るところへ足します。");
             TwilightSeaColor = config.Bind("Twilight", "SeaColor", new Color(0.3f, 0.5f, 1f),
                 "朝夕の海の昼側の色味。昼と夕方が混ざるほど、海の昼の色味をこの色へ寄せます。");
-            NightSkyEnabled = config.Bind("NightSky", "Enabled", true,
-                "夜の空の色を変えます。空を映す海の色も変わります。無効にするとゲームの夜の色へ戻します。");
-            NightSkyStrength = config.Bind("NightSky", "Strength", NightSkyStrengthDefault,
-                new ConfigDescription("夜空の色の強さ。0 でゲームのまま、1 で設定の色になります。",
-                    new AcceptableValueRange<float>(0f, NightSkyStrengthMax)));
+            SkyColorEnabled = config.Bind("SkyColor", "Enabled", true,
+                "昼・夕方・夜の空の色を変えます。空を映す海の色も変わります。無効にするとゲームの空の色へ戻します。");
+            SkyColorStrength = config.Bind("SkyColor", "Strength", SkyColorStrengthDefault,
+                new ConfigDescription("空の色の強さ。0 でゲームのまま、1 で設定の色になります。",
+                    new AcceptableValueRange<float>(0f, SkyColorStrengthMax)));
+            DaySkyTopColor = config.Bind("DaySky", "TopColor", DaySkyTopColorDefault,
+                "昼の空の、真上の色。");
+            DaySkyHorizonColor = config.Bind("DaySky", "HorizonColor", DaySkyHorizonColorDefault,
+                "昼の空の、地平の色。地平より下の空にも使います。曇りの日の地平には効きません。");
+            SunsetSkyTopColor = config.Bind("SunsetSky", "TopColor", SunsetSkyTopColorDefault,
+                "朝焼けと夕焼けの空の、真上の色。");
+            SunsetSkyHorizonColor = config.Bind("SunsetSky", "HorizonColor", SunsetSkyHorizonColorDefault,
+                "朝焼けと夕焼けの空の、地平の色。地平より下の空にも使います。曇りの日の地平には効きません。");
             NightSkyTopColor = config.Bind("NightSky", "TopColor", NightSkyTopColorDefault,
                 "夜空の、真上の色。");
             NightSkyHorizonColor = config.Bind("NightSky", "HorizonColor", NightSkyHorizonColorDefault,

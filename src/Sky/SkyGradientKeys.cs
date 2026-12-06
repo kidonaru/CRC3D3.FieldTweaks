@@ -3,23 +3,23 @@ using System.Collections.Generic;
 namespace CRC3D3.FieldTweaks
 {
     /// <summary>
-    /// 空のグラデーションの元のキーへ、夜の色と朝夕の中間キーを順に掛ける
+    /// 空のグラデーションの元のキーへ、昼・夕方・夜の色と朝夕の中間キーを順に掛ける
     /// </summary>
     internal static class SkyGradientKeys
     {
         /// <summary>
-        /// 元のキーへ夜の色、朝夕の中間キーの順に掛けた列を返す。何も変わらなければ null を返す。
-        /// night が null なら夜の色を掛けない。dayMid と duskMid は 2 つとも渡すか 2 つとも null にし、null なら中間キーを足さない。
+        /// 元のキーへ時間帯の色、朝夕の中間キーの順に掛けた列を返す。何も変わらなければ null を返す。
+        /// bands の色が 1 つも無ければ時間帯の色を掛けない。dayMid と duskMid は 2 つとも渡すか 2 つとも null にし、null なら中間キーを足さない。
         /// original は書き換えない。original は時刻の昇順であること
         /// </summary>
-        public static IReadOnlyList<SkyKey> Compose(IReadOnlyList<SkyKey> original, SkyKey? night, float nightStrength, SkyKey? dayMid, SkyKey? duskMid)
+        public static IReadOnlyList<SkyKey> Compose(IReadOnlyList<SkyKey> original, SkyBandColors bands, float strength, SkyKey? dayMid, SkyKey? duskMid)
         {
             var keys = original;
-            if (night.HasValue)
-                keys = NightSkyKeys.Tint(keys, night.Value, nightStrength);
+            if (bands.Any)
+                keys = SkyBandKeys.Tint(keys, bands, strength);
             if (dayMid.HasValue && duskMid.HasValue)
             {
-                // 中間キーを先に足して夜の色を後から掛ける形は採らない。緑の判定が、実際に混ざる書き換えた夜の色ではなく元の夜の色で行われる
+                // 中間キーを先に足して時間帯の色を後から掛ける形は採らない。緑の判定が、実際に混ざる書き換えた色ではなく元の色で行われ、足したキーが夕方や昼のキーと取り違えられる
                 var withMidKeys = TwilightSkyKeys.InsertMidKeys(keys, dayMid.Value, duskMid.Value);
                 if (withMidKeys != null)
                     keys = withMidKeys;
