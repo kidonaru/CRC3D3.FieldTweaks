@@ -89,6 +89,7 @@ namespace CRC3D3.FieldTweaks
             {
                 Visibility = visibility,
                 Density = density,
+                ColorSpread = _settings.StarsColorSpread.Value,
                 WorldToCelestial = Quaternion.Inverse(sky),
                 MoonDirection = Shader.GetGlobalVector(MoonDirectionId),
             };

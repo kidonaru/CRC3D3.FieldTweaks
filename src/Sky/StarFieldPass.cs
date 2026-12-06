@@ -18,6 +18,7 @@ namespace CRC3D3.FieldTweaks
         private static readonly int PixelAngleId = Shader.PropertyToID("_FieldTweaksStarsPixelAngle");
         private static readonly int VisibilityId = Shader.PropertyToID("_FieldTweaksStarsVisibility");
         private static readonly int DensityId = Shader.PropertyToID("_FieldTweaksStarsDensity");
+        private static readonly int ColorSpreadId = Shader.PropertyToID("_FieldTweaksStarsColorSpread");
         private static readonly int CloudTexId = Shader.PropertyToID("_FieldTweaksStarsCloudTex");
         private static readonly int CloudScaleOffsetId = Shader.PropertyToID("_FieldTweaksStarsCloudST");
         private static readonly int CloudRangeId = Shader.PropertyToID("_FieldTweaksStarsCloudRange");
@@ -65,6 +66,7 @@ namespace CRC3D3.FieldTweaks
                 cmd.SetGlobalFloat(PixelAngleId, pixelAngle);
                 cmd.SetGlobalFloat(VisibilityId, frame.Visibility);
                 cmd.SetGlobalFloat(DensityId, frame.Density);
+                cmd.SetGlobalFloat(ColorSpreadId, frame.ColorSpread);
                 cmd.SetGlobalTexture(CloudTexId, frame.CloudTexture);
                 cmd.SetGlobalVector(CloudScaleOffsetId, frame.CloudScaleOffset);
                 cmd.SetGlobalVector(CloudRangeId, new Vector4(

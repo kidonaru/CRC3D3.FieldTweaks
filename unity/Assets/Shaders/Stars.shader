@@ -27,6 +27,8 @@ Shader "Hidden/CRC3D3/FieldTweaks/Stars"
             float _FieldTweaksStarsVisibility;
             // 星の量 (0〜1)
             float _FieldTweaksStarsDensity;
+            // 星の色づきの強さ (0〜1)。0 で白だけ
+            float _FieldTweaksStarsColorSpread;
             // スカイボックスの雲のテクスチャ。雲の濃さはアルファに入っている
             sampler2D _FieldTweaksStarsCloudTex;
             // 雲のテクスチャのスケール (xy) とオフセット (zw)
@@ -74,11 +76,13 @@ Shader "Hidden/CRC3D3/FieldTweaks/Stars"
             #define CELL_MARGIN 0.2
             // 星の半径の下限 (画素)
             #define STAR_MIN_RADIUS_PIXELS 1.2
-            // 白に混ぜる、青白い星と淡い橙の星の色
-            #define STAR_COLOR_BLUE float3(0.75, 0.85, 1.0)
-            #define STAR_COLOR_ORANGE float3(1.0, 0.82, 0.6)
+            // 色づきの強さが 1 のときに、白からもっとも離れる青い星と橙の星の色
+            #define STAR_COLOR_BLUE float3(0.3, 0.5, 1.0)
+            #define STAR_COLOR_ORANGE float3(1.0, 0.55, 0.2)
+            // 青へ色づく星の割合。残りは橙へ色づく
+            #define STAR_COLOR_BLUE_SHARE 0.65
             // 色の偏り。大きいほど白に近い星が多い
-            #define STAR_COLOR_POWER 2.0
+            #define STAR_COLOR_POWER 1.5
 
             // 視線の高さ (向きの y) がこの範囲で、星が 0 から元の明るさになる
             #define HORIZON_FADE_START 0.0
@@ -177,8 +181,11 @@ Shader "Hidden/CRC3D3/FieldTweaks/Stars"
                 float falloff = 1.0 - smoothstep(0.0, 1.0, x);
 
                 float level = lerp(brightness.x, brightness.y, pow(rand.y, brightness.z));
-                float tint = rand.z * 2.0 - 1.0;
-                float3 color = lerp(1.0, tint < 0.0 ? STAR_COLOR_BLUE : STAR_COLOR_ORANGE, pow(abs(tint), STAR_COLOR_POWER));
+                bool isBlue = rand.z < STAR_COLOR_BLUE_SHARE;
+                float tint = isBlue ? rand.z / STAR_COLOR_BLUE_SHARE : (rand.z - STAR_COLOR_BLUE_SHARE) / (1.0 - STAR_COLOR_BLUE_SHARE);
+                float3 color = lerp(1.0, isBlue ? STAR_COLOR_BLUE : STAR_COLOR_ORANGE, _FieldTweaksStarsColorSpread * pow(tint, STAR_COLOR_POWER));
+                // 色を掛けるだけの形は採らない。色づいた星ほど暗くなり、青い星が青い空に沈んで見えなくなる
+                color /= dot(color, float3(0.2126, 0.7152, 0.0722));
                 float3 wobble = ToUnit(Pcg3d(bitsB));
                 float speed = lerp(TWINKLE_SPEED_MIN, TWINKLE_SPEED_MAX, wobble.x);
                 float flicker = 1.0 - twinkle * (0.5 + 0.5 * sin(_Time.y * speed + wobble.y * 6.2831853));

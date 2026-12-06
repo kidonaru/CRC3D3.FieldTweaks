@@ -13,6 +13,9 @@ namespace CRC3D3.FieldTweaks
         /// <summary>星の量（0〜1）</summary>
         public float Density;
 
+        /// <summary>星の色づきの強さ（0〜1）。0 で白だけ</summary>
+        public float ColorSpread;
+
         /// <summary>ワールドの向きを、星が止まって見える天球の向きへ回す回転</summary>
         public Quaternion WorldToCelestial;
 

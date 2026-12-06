@@ -224,6 +224,20 @@ namespace CRC3D3.FieldTweaks
                 onChanged = value => _settings.StarsDensity.Value = value,
                 tooltip = "星の量。0 で消えます",
             });
+            view.DrawSliderValue(new GUIView.SliderOption
+            {
+                label = "色づき",
+                labelWidth = NightSkyLabelWidth,
+                width = -1,
+                fieldType = FloatFieldType.F3,
+                min = 0f,
+                max = Settings.StarsColorSpreadMax,
+                snapStep = StarsStep,
+                defaultValue = Settings.StarsColorSpreadDefault,
+                value = _settings.StarsColorSpread.Value,
+                onChanged = value => _settings.StarsColorSpread.Value = value,
+                tooltip = "星の色づきの強さ。0 で白だけ、大きいほど青い星と橙の星がはっきりします",
+            });
 
             DrawSection(view, "ライトマップの色");
             view.DrawToggle("色を調整する", _settings.LightmapEnabled.Value, -1, RowHeight,
