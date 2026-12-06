@@ -4,10 +4,11 @@ using UnityEngine;
 
 namespace CRC3D3.FieldTweaks
 {
-    /// <summary>島の海のレンダラーへ、共有の波のマテリアルを重ねる。</summary>
+    /// <summary>島の海のレンダラーへ、共有の波のマテリアルと、水平線のかすみのマテリアルを重ねる。</summary>
     internal sealed class SeaOverlayFeature : IDisposable
     {
         internal const string ShaderName = "CRC3D3/FieldTweaks/Sea";
+        internal const string HazeShaderName = "CRC3D3/FieldTweaks/SeaHaze";
         private const string SeaMaterialName = "crc_Island_Sea";
         private static readonly int SeaSkyId = Shader.PropertyToID("_FieldTweaksSeaSky");
         private static readonly int SeaSkyTopId = Shader.PropertyToID("_FieldTweaksSeaSkyTop");
@@ -18,14 +19,22 @@ namespace CRC3D3.FieldTweaks
         private static readonly int NightGlowId = Shader.PropertyToID("_SeaNightGlow");
         private static readonly int CausticScaleId = Shader.PropertyToID("_SeaCausticScale");
         private static readonly int CausticFocusId = Shader.PropertyToID("_SeaCausticFocus");
+        private static readonly int HazeId = Shader.PropertyToID("_SeaHaze");
+        private static readonly int HazeBandId = Shader.PropertyToID("_SeaHazeBand");
+        private static readonly int HazeBoundsId = Shader.PropertyToID("_SeaHazeBounds");
 
         private readonly Settings _settings;
         private readonly ScanSchedule _schedule = new ScanSchedule();
         private readonly List<MeshRenderer> _renderers = new List<MeshRenderer>();
         private Material _overlay;
+        private Material _haze;
+        private bool _hazeWanted;
 
-        /// <summary>shader が null なら何もせず、ログも出さない。シェーダーの所有権は呼び出し元に残る。</summary>
-        public SeaOverlayFeature(Settings settings, Shader shader)
+        /// <summary>
+        /// shader が null なら何もせず、ログも出さない。hazeShader が null なら水平線のかすみだけを出さない。
+        /// シェーダーの所有権は呼び出し元に残る。
+        /// </summary>
+        public SeaOverlayFeature(Settings settings, Shader shader, Shader hazeShader)
         {
             _settings = settings;
             if (shader == null)
@@ -33,6 +42,13 @@ namespace CRC3D3.FieldTweaks
             _overlay = new Material(shader)
             {
                 name = "FieldTweaksSeaOverlay",
+                hideFlags = HideFlags.HideAndDontSave,
+            };
+            if (hazeShader == null)
+                return;
+            _haze = new Material(hazeShader)
+            {
+                name = "FieldTweaksSeaHaze",
                 hideFlags = HideFlags.HideAndDontSave,
             };
         }
@@ -62,10 +78,23 @@ namespace CRC3D3.FieldTweaks
                 RemoveAll();
                 return;
             }
+            // 濃さが 0 でも重ねたままにする形は採らない。何も変えない描画が、海の画素の数だけ走る
+            var hazeWanted = _haze != null && _settings.SeaHazeStrength.Value > 0f;
+            if (hazeWanted != _hazeWanted)
+            {
+                _hazeWanted = hazeWanted;
+                _schedule.RequestScan();
+            }
             if (_schedule.TryBeginCheck(now, _settings.ScanInterval.Value))
                 CheckRenderers();
             if (AppliedCount == 0)
                 return;
+
+            if (_hazeWanted)
+            {
+                _haze.SetFloat(HazeId, _settings.SeaHazeStrength.Value);
+                _haze.SetFloat(HazeBandId, Mathf.Sin(_settings.SeaHazeAngle.Value * Mathf.Deg2Rad));
+            }
 
             _overlay.SetFloat(CausticId, _settings.SeaCausticStrength.Value);
             _overlay.SetFloat(CausticFarId, _settings.SeaCausticDistance.Value);
@@ -101,6 +130,11 @@ namespace CRC3D3.FieldTweaks
                 UnityEngine.Object.Destroy(_overlay);
                 _overlay = null;
             }
+            if (_haze != null)
+            {
+                UnityEngine.Object.Destroy(_haze);
+                _haze = null;
+            }
         }
 
         private void CheckRenderers()
@@ -116,14 +150,49 @@ namespace CRC3D3.FieldTweaks
                 var slots = renderer.sharedMaterials;
                 if (slots.Length == 0 || slots[0] == null || slots[0].name != SeaMaterialName)
                 {
-                    SetSlots(renderer, slots, MaterialSlots.Remove(slots, _overlay));
+                    SetSlots(renderer, slots, WithoutLayers(slots));
                     _renderers.RemoveAt(i);
                     continue;
                 }
-                SetSlots(renderer, slots, MaterialSlots.Append(slots, _overlay));
+                SetSlots(renderer, slots, WithLayers(slots));
             }
             if (_renderers.Count == 0)
                 FindRenderers();
+            UpdateHazeBounds();
+        }
+
+        private Material[] WithLayers(Material[] slots)
+        {
+            var result = MaterialSlots.Append(slots, _overlay);
+            if (_haze == null)
+                return result;
+            return _hazeWanted ? MaterialSlots.Append(result, _haze) : MaterialSlots.Remove(result, _haze);
+        }
+
+        private Material[] WithoutLayers(Material[] slots)
+        {
+            var result = MaterialSlots.Remove(slots, _overlay);
+            return _haze == null ? result : MaterialSlots.Remove(result, _haze);
+        }
+
+        private void UpdateHazeBounds()
+        {
+            if (_haze == null)
+                return;
+            var found = false;
+            var bounds = default(Bounds);
+            foreach (var renderer in _renderers)
+            {
+                if (renderer == null)
+                    continue;
+                if (found)
+                    bounds.Encapsulate(renderer.bounds);
+                else
+                    bounds = renderer.bounds;
+                found = true;
+            }
+            if (found)
+                _haze.SetVector(HazeBoundsId, new Vector4(bounds.min.x, bounds.min.z, bounds.max.x, bounds.max.z));
         }
 
         private void FindRenderers()
@@ -144,7 +213,7 @@ namespace CRC3D3.FieldTweaks
                     continue;
                 _renderers.Add(renderer);
                 var slots = renderer.sharedMaterials;
-                SetSlots(renderer, slots, MaterialSlots.Append(slots, _overlay));
+                SetSlots(renderer, slots, WithLayers(slots));
             }
         }
 
@@ -155,7 +224,7 @@ namespace CRC3D3.FieldTweaks
                 if (renderer == null)
                     continue;
                 var slots = renderer.sharedMaterials;
-                SetSlots(renderer, slots, MaterialSlots.Remove(slots, _overlay));
+                SetSlots(renderer, slots, WithoutLayers(slots));
             }
             _renderers.Clear();
         }

@@ -22,6 +22,11 @@ namespace CRC3D3.FieldTweaks
         public const float SeaCausticFocusDefault = 0.8f;
         public const float SeaCausticFocusMin = 0.1f;
         public const float SeaCausticFocusMax = 2f;
+        public const float SeaHazeStrengthDefault = 0.9f;
+        public const float SeaHazeStrengthMax = 1f;
+        public const float SeaHazeAngleDefault = 4f;
+        public const float SeaHazeAngleMin = 0.5f;
+        public const float SeaHazeAngleMax = 15f;
         public const float NightSkyStrengthDefault = 1f;
         public const float NightSkyStrengthMax = 1f;
         public const float StarsBrightnessDefault = 1f;
@@ -65,6 +70,8 @@ namespace CRC3D3.FieldTweaks
         public readonly ConfigEntry<float> SeaNightGlow;
         public readonly ConfigEntry<float> SeaCausticScale;
         public readonly ConfigEntry<float> SeaCausticFocus;
+        public readonly ConfigEntry<float> SeaHazeStrength;
+        public readonly ConfigEntry<float> SeaHazeAngle;
         public readonly ConfigEntry<bool> TwilightEnabled;
         public readonly ConfigEntry<Color> TwilightSkyTopColor;
         public readonly ConfigEntry<Color> TwilightSkyHorizonColor;
@@ -140,6 +147,12 @@ namespace CRC3D3.FieldTweaks
             SeaCausticFocus = config.Bind("Sea", "CausticFocus", SeaCausticFocusDefault,
                 new ConfigDescription("光を集める強さ。小さいとぼんやりした斑になり、大きいと線が増えて細くなります。",
                     new AcceptableValueRange<float>(SeaCausticFocusMin, SeaCausticFocusMax)));
+            SeaHazeStrength = config.Bind("Sea", "HazeStrength", SeaHazeStrengthDefault,
+                new ConfigDescription("水平線のかすみの濃さ。遠くの海を地平の空の色へ寄せ、海と空の境目をなじませます。0 で消えます。",
+                    new AcceptableValueRange<float>(0f, SeaHazeStrengthMax)));
+            SeaHazeAngle = config.Bind("Sea", "HazeAngle", SeaHazeAngleDefault,
+                new ConfigDescription("水平線のかすみの幅（度）。海の見えている端から、見下ろす向きにこの角度までかすませます。",
+                    new AcceptableValueRange<float>(SeaHazeAngleMin, SeaHazeAngleMax)));
             TwilightEnabled = config.Bind("Twilight", "Enabled", true,
                 "朝夕の空と海が緑に濁らないよう、夕焼けの橙と昼の水色の間、夜の紺と夕焼けの黄色の間に色を足します。");
             TwilightSkyTopColor = config.Bind("Twilight", "SkyTopColor", new Color(0.55f, 0.62f, 0.85f),

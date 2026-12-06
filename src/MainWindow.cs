@@ -26,6 +26,8 @@ namespace CRC3D3.FieldTweaks
         private const float SeaCausticScaleStep = 0.1f;
         private const float SeaNightGlowStep = 0.01f;
         private const float SeaCausticFocusStep = 0.05f;
+        private const float SeaHazeStrengthStep = 0.01f;
+        private const float SeaHazeAngleStep = 0.5f;
         private const float NightSkyLabelWidth = 50f;
         private const float NightSkyStrengthStep = 0.01f;
         private const float NightSkyPresetLabelWidth = 90f;
@@ -372,6 +374,34 @@ namespace CRC3D3.FieldTweaks
                 value = _settings.SeaNightGlow.Value,
                 onChanged = value => _settings.SeaNightGlow.Value = value,
                 tooltip = "夜の海に足す光の明るさ。0 で消えます",
+            });
+            view.DrawSliderValue(new GUIView.SliderOption
+            {
+                label = "かすみ",
+                labelWidth = SeaCausticLabelWidth,
+                width = -1,
+                fieldType = FloatFieldType.F3,
+                min = 0f,
+                max = Settings.SeaHazeStrengthMax,
+                snapStep = SeaHazeStrengthStep,
+                defaultValue = Settings.SeaHazeStrengthDefault,
+                value = _settings.SeaHazeStrength.Value,
+                onChanged = value => _settings.SeaHazeStrength.Value = value,
+                tooltip = "水平線のかすみの濃さ。遠くの海を地平の空の色へ寄せます。0 で消えます",
+            });
+            view.DrawSliderValue(new GUIView.SliderOption
+            {
+                label = "幅",
+                labelWidth = SeaCausticLabelWidth,
+                width = -1,
+                fieldType = FloatFieldType.F3,
+                min = Settings.SeaHazeAngleMin,
+                max = Settings.SeaHazeAngleMax,
+                snapStep = SeaHazeAngleStep,
+                defaultValue = Settings.SeaHazeAngleDefault,
+                value = _settings.SeaHazeAngle.Value,
+                onChanged = value => _settings.SeaHazeAngle.Value = value,
+                tooltip = "水平線のかすみの幅（度）。海の見えている端から、この角度までかすませます",
             });
 
             DrawSection(view, "テクスチャの差し替え");

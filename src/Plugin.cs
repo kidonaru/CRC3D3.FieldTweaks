@@ -320,7 +320,9 @@ namespace CRC3D3.FieldTweaks
         {
             try
             {
-                return new SeaOverlayFeature(_settings, FindShaderOrLog(SeaOverlayFeature.ShaderName, "海面の波"));
+                return new SeaOverlayFeature(_settings,
+                    FindShaderOrLog(SeaOverlayFeature.ShaderName, "海面の波"),
+                    FindShaderOrLog(SeaOverlayFeature.HazeShaderName, "水平線のかすみ"));
             }
             catch (Exception e)
             {
