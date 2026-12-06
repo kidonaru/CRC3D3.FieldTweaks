@@ -23,6 +23,8 @@ Shader "Hidden/CRC3D3/FieldTweaks/Clouds"
         float4 _FieldTweaksCloudsLightColor;
         // 雲の量 (0〜1)
         float _FieldTweaksCloudsCoverage;
+        // 雲を流す時間 (秒)
+        float _FieldTweaksCloudsTime;
         // 大きなかたまりのノイズ (x と z が水平、y が高さ)。0〜1
         sampler3D _FieldTweaksCloudsShapeTex;
         // もこもこした細部のノイズ。0〜1
@@ -235,8 +237,8 @@ Shader "Hidden/CRC3D3/FieldTweaks/Clouds"
         float3 NoisePos(float3 p)
         {
             float3 wind = WIND;
-            float2 horizontal = p.xz * CLOUD_SCALE + wind.xy * _Time.y;
-            float vertical = p.y * CLOUD_SCALE * VERTICAL_NOISE_STRETCH + _Time.y * wind.z;
+            float2 horizontal = p.xz * CLOUD_SCALE + wind.xy * _FieldTweaksCloudsTime;
+            float vertical = p.y * CLOUD_SCALE * VERTICAL_NOISE_STRETCH + _FieldTweaksCloudsTime * wind.z;
             return float3(horizontal.x, vertical, horizontal.y);
         }
 

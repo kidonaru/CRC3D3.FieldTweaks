@@ -15,6 +15,9 @@ namespace CRC3D3.FieldTweaks
         /// <summary>実機確認用。パスを積んだ回数</summary>
         internal static int EnqueueCount;
 
+        /// <summary>デバッグ用。雲を流す時間に足す秒数。設定には保存しない</summary>
+        internal static float DebugTimeOffset;
+
         private static readonly int SunDirectionId = Shader.PropertyToID("_SunDirection");
         private static readonly int MoonDirectionId = Shader.PropertyToID("_MoonDirection");
         private static readonly int CloudTexId = Shader.PropertyToID("_CloudTex");
@@ -151,6 +154,7 @@ namespace CRC3D3.FieldTweaks
                 TopColor = skybox.GetColor(TopColorId),
                 EquatorColor = skybox.GetColor(EquatorColorId),
                 Coverage = CloudCoverage.Resolve(_settings.CloudsCoverage.Value, cloudyWeight),
+                Time = UnityEngine.Time.time + DebugTimeOffset,
             };
             renderer.EnqueuePass(_pass);
             EnqueueCount++;

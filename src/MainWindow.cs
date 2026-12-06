@@ -36,13 +36,16 @@ namespace CRC3D3.FieldTweaks
         private const float CloudsStep = 0.01f;
         private const float LightmapLabelWidth = 80f;
         private const float LightmapStep = 0.01f;
-        private const float TimeLabelWidth = 40f;
+        private const float TimeLabelWidth = 60f;
         private const float TimeStep = 0.05f;
         private const float TimeDragSensitivity = 0.01f;
         private const float HoursPerDay = 24f;
         private const float DebugDefaultTime = 12f;
-        /// <summary>フッターの時刻の固定の行数（切り替えと時刻）</summary>
-        private const int FooterRows = 2;
+        private const float CloudTimeMaxMinutes = 60f;
+        private const float CloudTimeStep = 0.1f;
+        private const float SecondsPerMinute = 60f;
+        /// <summary>フッターのデバッグの行数（時刻の固定の切り替え、時刻、雲の時間）</summary>
+        private const int FooterRows = 3;
         private const float FooterLineHeight = 1f;
         private const float SectionSpace = 6f;
         private const float TabSpace = 5f;
@@ -207,6 +210,7 @@ namespace CRC3D3.FieldTweaks
             view.DrawHorizontalLine(Color.gray);
             DrawTimeDebug(view);
             view.SetEnabled(true);
+            DrawCloudTimeDebug(view);
         }
 
         private void SelectTab(Tab tab)
@@ -616,6 +620,25 @@ namespace CRC3D3.FieldTweaks
                 value = cycle.nowTime,
                 onChanged = value => cycle.nowTime = value,
                 tooltip = "空と光の時刻（時）。17.5 で 17:30 です。固定を外すとゲームの時計に戻ります",
+            });
+        }
+
+        private static void DrawCloudTimeDebug(GUIView view)
+        {
+            // 雲の流れる速さを上げる形は採らない。見たい雲の形まで待つことになり、行き過ぎたら戻せない
+            view.DrawSliderValue(new GUIView.SliderOption
+            {
+                label = "雲の時間",
+                labelWidth = TimeLabelWidth,
+                width = -1,
+                fieldType = FloatFieldType.Float,
+                min = 0f,
+                max = CloudTimeMaxMinutes,
+                snapStep = CloudTimeStep,
+                defaultValue = 0f,
+                value = CloudLayerFeature.DebugTimeOffset / SecondsPerMinute,
+                onChanged = value => CloudLayerFeature.DebugTimeOffset = value * SecondsPerMinute,
+                tooltip = "雲を流す時間を進めます（分）。雲は風で流れながら形を変え、およそ 13 分で形が一巡します。0 でゲームの時間のままです",
             });
         }
 

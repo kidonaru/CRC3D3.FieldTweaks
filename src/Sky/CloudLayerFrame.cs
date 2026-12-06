@@ -30,5 +30,8 @@ namespace CRC3D3.FieldTweaks
 
         /// <summary>雲の量（0〜1。CloudCoverage.Resolve の値）</summary>
         public float Coverage;
+
+        /// <summary>雲を流す時間（秒）</summary>
+        public float Time;
     }
 }

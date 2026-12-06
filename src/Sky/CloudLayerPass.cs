@@ -24,6 +24,7 @@ namespace CRC3D3.FieldTweaks
         private static readonly int TopColorId = Shader.PropertyToID("_FieldTweaksCloudsTopColor");
         private static readonly int EquatorColorId = Shader.PropertyToID("_FieldTweaksCloudsEquatorColor");
         private static readonly int CoverageId = Shader.PropertyToID("_FieldTweaksCloudsCoverage");
+        private static readonly int TimeId = Shader.PropertyToID("_FieldTweaksCloudsTime");
 
         /// <summary>実機確認用。雲を描いた回数</summary>
         internal static int DrawCount;
@@ -86,6 +87,7 @@ namespace CRC3D3.FieldTweaks
                 cmd.SetGlobalColor(TopColorId, frame.TopColor);
                 cmd.SetGlobalColor(EquatorColorId, frame.EquatorColor);
                 cmd.SetGlobalFloat(CoverageId, frame.Coverage);
+                cmd.SetGlobalFloat(TimeId, frame.Time);
                 for (var i = 0; i < MeasureRepeat; i++)
                 {
                     cmd.GetTemporaryRT(LowTexId, width, height, 0, FilterMode.Bilinear, RenderTextureFormat.ARGBHalf);
