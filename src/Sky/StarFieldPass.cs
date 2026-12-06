@@ -24,10 +24,6 @@ namespace CRC3D3.FieldTweaks
         private static readonly int CloudRangeId = Shader.PropertyToID("_FieldTweaksStarsCloudRange");
         private static readonly int ClipZId = Shader.PropertyToID("_FieldTweaksStarsClipZ");
 
-        // 実機で測ったスカイボックスの深度は、リバース Z で 5e-7 + 1.2e-3 * near / far。星はその数倍だけ手前に描く
-        private const float SkyDepthFloor = 2e-6f;
-        private const float SkyDepthNearFarScale = 0.01f;
-
         /// <summary>実機確認用。星を描いた回数</summary>
         internal static int DrawCount;
 
@@ -71,7 +67,7 @@ namespace CRC3D3.FieldTweaks
                 cmd.SetGlobalVector(CloudScaleOffsetId, frame.CloudScaleOffset);
                 cmd.SetGlobalVector(CloudRangeId, new Vector4(
                     frame.CloudAlphaRange.x, frame.CloudAlphaRange.y, frame.CloudHeightRange.x, frame.CloudHeightRange.y));
-                cmd.SetGlobalFloat(ClipZId, StarClipZ(camera));
+                cmd.SetGlobalFloat(ClipZId, SkyDepth.ClipZ(camera));
                 cmd.DrawProcedural(Matrix4x4.identity, _material, 0, MeshTopology.Triangles, 3);
                 context.ExecuteCommandBuffer(cmd);
             }
@@ -80,13 +76,6 @@ namespace CRC3D3.FieldTweaks
                 CommandBufferPool.Release(cmd);
             }
             DrawCount++;
-        }
-
-        private static float StarClipZ(Camera camera)
-        {
-            // 遠方面ちょうどの深度は採らない。ゲームのスカイボックスは深度を書き、Unity はそれを遠方面よりわずかに手前へ描くので、星がすべて深度テストで落ちる
-            var bias = SkyDepthFloor + SkyDepthNearFarScale * camera.nearClipPlane / Mathf.Max(camera.farClipPlane, camera.nearClipPlane);
-            return SystemInfo.usesReversedZBuffer ? bias : 1f - bias;
         }
     }
 }
