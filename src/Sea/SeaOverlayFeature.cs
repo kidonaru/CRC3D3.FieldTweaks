@@ -78,8 +78,9 @@ namespace CRC3D3.FieldTweaks
                 RemoveAll();
                 return;
             }
+            var hazeStrength = CurrentHazeStrength();
             // 濃さが 0 でも重ねたままにする形は採らない。何も変えない描画が、海の画素の数だけ走る
-            var hazeWanted = _haze != null && _settings.SeaHazeStrength.Value > 0f;
+            var hazeWanted = _haze != null && hazeStrength > 0f;
             if (hazeWanted != _hazeWanted)
             {
                 _hazeWanted = hazeWanted;
@@ -92,7 +93,7 @@ namespace CRC3D3.FieldTweaks
 
             if (_hazeWanted)
             {
-                _haze.SetFloat(HazeId, _settings.SeaHazeStrength.Value);
+                _haze.SetFloat(HazeId, hazeStrength);
                 _haze.SetFloat(HazeBandId, Mathf.Sin(_settings.SeaHazeAngle.Value * Mathf.Deg2Rad));
             }
 
@@ -108,6 +109,20 @@ namespace CRC3D3.FieldTweaks
             var zenith = SkyColor(skybox, TopColorId, horizon);
             Shader.SetGlobalVector(SeaSkyId, new Vector4(horizon.r, horizon.g, horizon.b, RenderSettings.fog ? 1f : 0f));
             Shader.SetGlobalVector(SeaSkyTopId, new Vector4(zenith.r, zenith.g, zenith.b, 1f));
+        }
+
+        private float CurrentHazeStrength()
+        {
+            var gameManager = GameMain.GameManager;
+            var cycle = gameManager != null ? gameManager.dayNightCycle : null;
+            var day = _settings.SeaHazeDay.Value;
+            if (cycle == null)
+                return day;
+            // 空のグラデーションの時刻から時間帯を決める形は採らない。ライトマップと同じ重みに揃えないと、陸と海で朝夕の始まりがずれる
+            return SeaHazeStrength.Resolve(
+                cycle.blendWeightDay, cycle.blendWeightSunrise, cycle.blendWeightSunset,
+                cycle.blendWeightNight, cycle.blendWeightMidnight,
+                day, _settings.SeaHazeTwilight.Value, _settings.SeaHazeNight.Value);
         }
 
         private static Color SkyColor(Material skybox, int propertyId, Color fallback)

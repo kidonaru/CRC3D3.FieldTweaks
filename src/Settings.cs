@@ -22,7 +22,9 @@ namespace CRC3D3.FieldTweaks
         public const float SeaCausticFocusDefault = 0.8f;
         public const float SeaCausticFocusMin = 0.1f;
         public const float SeaCausticFocusMax = 2f;
-        public const float SeaHazeStrengthDefault = 0.9f;
+        public const float SeaHazeDayDefault = 0.4f;
+        public const float SeaHazeTwilightDefault = 0.4f;
+        public const float SeaHazeNightDefault = 0.9f;
         public const float SeaHazeStrengthMax = 1f;
         public const float SeaHazeAngleDefault = 4f;
         public const float SeaHazeAngleMin = 0.5f;
@@ -74,7 +76,9 @@ namespace CRC3D3.FieldTweaks
         public readonly ConfigEntry<float> SeaNightGlow;
         public readonly ConfigEntry<float> SeaCausticScale;
         public readonly ConfigEntry<float> SeaCausticFocus;
-        public readonly ConfigEntry<float> SeaHazeStrength;
+        public readonly ConfigEntry<float> SeaHazeDay;
+        public readonly ConfigEntry<float> SeaHazeTwilight;
+        public readonly ConfigEntry<float> SeaHazeNight;
         public readonly ConfigEntry<float> SeaHazeAngle;
         public readonly ConfigEntry<bool> TwilightEnabled;
         public readonly ConfigEntry<Color> TwilightSkyTopColor;
@@ -151,8 +155,14 @@ namespace CRC3D3.FieldTweaks
             SeaCausticFocus = config.Bind("Sea", "CausticFocus", SeaCausticFocusDefault,
                 new ConfigDescription("光を集める強さ。小さいとぼんやりした斑になり、大きいと線が増えて細くなります。",
                     new AcceptableValueRange<float>(SeaCausticFocusMin, SeaCausticFocusMax)));
-            SeaHazeStrength = config.Bind("Sea", "HazeStrength", SeaHazeStrengthDefault,
-                new ConfigDescription("水平線のかすみの濃さ。遠くの海を地平の空の色へ寄せ、海と空の境目をなじませます。0 で消えます。",
+            SeaHazeDay = config.Bind("Sea", "HazeDay", SeaHazeDayDefault,
+                new ConfigDescription("昼の水平線のかすみの濃さ。遠くの海を地平の空の色へ寄せ、海と空の境目をなじませます。0 で消えます。",
+                    new AcceptableValueRange<float>(0f, SeaHazeStrengthMax)));
+            SeaHazeTwilight = config.Bind("Sea", "HazeTwilight", SeaHazeTwilightDefault,
+                new ConfigDescription("朝焼けと夕焼けの水平線のかすみの濃さ。海と空の明るさが近いので、濃いと境目が消えます。0 で消えます。",
+                    new AcceptableValueRange<float>(0f, SeaHazeStrengthMax)));
+            SeaHazeNight = config.Bind("Sea", "HazeNight", SeaHazeNightDefault,
+                new ConfigDescription("夜と深夜の水平線のかすみの濃さ。0 で消えます。",
                     new AcceptableValueRange<float>(0f, SeaHazeStrengthMax)));
             SeaHazeAngle = config.Bind("Sea", "HazeAngle", SeaHazeAngleDefault,
                 new ConfigDescription("水平線のかすみの幅（度）。海の見えている端から、見下ろす向きにこの角度までかすませます。",

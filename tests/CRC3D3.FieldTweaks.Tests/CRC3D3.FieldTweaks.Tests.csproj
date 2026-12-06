@@ -23,6 +23,7 @@
     <Compile Include="../../src/Shadow/GrazingFadeRange.cs" Link="Linked/Shadow/GrazingFadeRange.cs" />
     <Compile Include="../../src/Shadow/GrazingFadeGate.cs" Link="Linked/Shadow/GrazingFadeGate.cs" />
     <Compile Include="../../src/Sea/MaterialSlots.cs" Link="Linked/Sea/MaterialSlots.cs" />
+    <Compile Include="../../src/Sea/SeaHazeStrength.cs" Link="Linked/Sea/SeaHazeStrength.cs" />
     <Compile Include="../../src/Sky/TwilightSkyKeys.cs" Link="Linked/Sky/TwilightSkyKeys.cs" />
     <Compile Include="../../src/Sky/NightSkyKeys.cs" Link="Linked/Sky/NightSkyKeys.cs" />
     <Compile Include="../../src/Sky/SkyGradientKeys.cs" Link="Linked/Sky/SkyGradientKeys.cs" />

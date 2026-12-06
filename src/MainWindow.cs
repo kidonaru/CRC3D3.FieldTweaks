@@ -26,6 +26,7 @@ namespace CRC3D3.FieldTweaks
         private const float SeaCausticScaleStep = 0.1f;
         private const float SeaNightGlowStep = 0.01f;
         private const float SeaCausticFocusStep = 0.05f;
+        private const float SeaHazeLabelWidth = 80f;
         private const float SeaHazeStrengthStep = 0.01f;
         private const float SeaHazeAngleStep = 0.5f;
         private const float NightSkyLabelWidth = 50f;
@@ -445,24 +446,16 @@ namespace CRC3D3.FieldTweaks
                 onChanged = value => _settings.SeaNightGlow.Value = value,
                 tooltip = "夜の海に足す光の明るさ。0 で消えます",
             });
+            DrawSeaHaze(view, "昼", _settings.SeaHazeDay, Settings.SeaHazeDayDefault,
+                "昼の水平線のかすみの濃さ。遠くの海を地平の空の色へ寄せます。0 で消えます");
+            DrawSeaHaze(view, "朝夕", _settings.SeaHazeTwilight, Settings.SeaHazeTwilightDefault,
+                "朝焼けと夕焼けの水平線のかすみの濃さ。海と空の明るさが近いので、濃いと境目が消えます。0 で消えます");
+            DrawSeaHaze(view, "夜", _settings.SeaHazeNight, Settings.SeaHazeNightDefault,
+                "夜と深夜の水平線のかすみの濃さ。0 で消えます");
             view.DrawSliderValue(new GUIView.SliderOption
             {
-                label = "かすみ",
-                labelWidth = SeaCausticLabelWidth,
-                width = -1,
-                fieldType = FloatFieldType.F3,
-                min = 0f,
-                max = Settings.SeaHazeStrengthMax,
-                snapStep = SeaHazeStrengthStep,
-                defaultValue = Settings.SeaHazeStrengthDefault,
-                value = _settings.SeaHazeStrength.Value,
-                onChanged = value => _settings.SeaHazeStrength.Value = value,
-                tooltip = "水平線のかすみの濃さ。遠くの海を地平の空の色へ寄せます。0 で消えます",
-            });
-            view.DrawSliderValue(new GUIView.SliderOption
-            {
-                label = "幅",
-                labelWidth = SeaCausticLabelWidth,
+                label = "かすみの幅",
+                labelWidth = SeaHazeLabelWidth,
                 width = -1,
                 fieldType = FloatFieldType.F3,
                 min = Settings.SeaHazeAngleMin,
@@ -472,6 +465,25 @@ namespace CRC3D3.FieldTweaks
                 value = _settings.SeaHazeAngle.Value,
                 onChanged = value => _settings.SeaHazeAngle.Value = value,
                 tooltip = "水平線のかすみの幅（度）。海の見えている端から、この角度までかすませます",
+            });
+        }
+
+        private static void DrawSeaHaze(GUIView view, string timeName,
+            BepInEx.Configuration.ConfigEntry<float> strength, float strengthDefault, string tooltip)
+        {
+            view.DrawSliderValue(new GUIView.SliderOption
+            {
+                label = timeName + "のかすみ",
+                labelWidth = SeaHazeLabelWidth,
+                width = -1,
+                fieldType = FloatFieldType.F3,
+                min = 0f,
+                max = Settings.SeaHazeStrengthMax,
+                snapStep = SeaHazeStrengthStep,
+                defaultValue = strengthDefault,
+                value = strength.Value,
+                onChanged = value => strength.Value = value,
+                tooltip = tooltip,
             });
         }
 
