@@ -31,7 +31,7 @@ Shader "CRC3D3/FieldTweaks/Sea"
         _SeaCaustic ("Caustics", Range(0, 1)) = 0.1
         // 光の網目が消える距離。プラグインが設定の値で上書きする
         _SeaCausticFar ("Caustics Fade Distance (m)", Float) = 60
-        _SeaCausticColor ("Caustics Color", Color) = (1, 1, 1, 1)
+        _SeaCausticColor ("Caustics Color", Color) = (0.8, 1, 0.9, 1)
         // 夜の海に足す光 (空の映り込みの下限・所々で光る波頭と網目) の明るさ。プラグインが設定の値で上書きする
         _SeaNightGlow ("Night Glow", Range(0, 1)) = 0.5
         _SeaNightGlowColor ("Night Glow Color", Color) = (0.25, 0.55, 0.9, 1)
