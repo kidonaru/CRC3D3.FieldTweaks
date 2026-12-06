@@ -31,6 +31,8 @@ namespace CRC3D3.FieldTweaks
         private const float NightSkyPresetLabelWidth = 90f;
         private const float NightSkyPresetButtonWidth = 50f;
         private const float StarsStep = 0.01f;
+        private const float CloudsLabelWidth = 50f;
+        private const float CloudsStep = 0.01f;
         private const float LightmapLabelWidth = 80f;
         private const float LightmapStep = 0.01f;
         private const float TimeLabelWidth = 40f;
@@ -237,6 +239,25 @@ namespace CRC3D3.FieldTweaks
                 value = _settings.StarsColorSpread.Value,
                 onChanged = value => _settings.StarsColorSpread.Value = value,
                 tooltip = "星の色づきの強さ。0 で白だけ、大きいほど青い星と橙の星がはっきりします",
+            });
+
+            DrawSection(view, "雲");
+            view.DrawToggle("立体的な雲を描く", _settings.CloudsEnabled.Value, -1, RowHeight,
+                value => _settings.CloudsEnabled.Value = value);
+            view.SetEnabled(_settings.CloudsEnabled.Value);
+            view.DrawSliderValue(new GUIView.SliderOption
+            {
+                label = "量",
+                labelWidth = CloudsLabelWidth,
+                width = -1,
+                fieldType = FloatFieldType.F3,
+                min = 0f,
+                max = Settings.CloudsCoverageMax,
+                snapStep = CloudsStep,
+                defaultValue = Settings.CloudsCoverageDefault,
+                value = _settings.CloudsCoverage.Value,
+                onChanged = value => _settings.CloudsCoverage.Value = value,
+                tooltip = "雲の量。大きいほど空を覆います。曇りの日は、この値が小さくても雲が増えます",
             });
 
             DrawSection(view, "ライトマップの色");

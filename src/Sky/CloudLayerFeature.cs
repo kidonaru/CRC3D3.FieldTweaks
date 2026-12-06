@@ -1,0 +1,172 @@
+using System;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+
+namespace CRC3D3.FieldTweaks
+{
+    /// <summary>
+    /// ゲームのテクスチャの雲を隠し、メインカメラへレイマーチの雲を描くパスを積む
+    /// </summary>
+    internal sealed class CloudLayerFeature : IDisposable
+    {
+        internal const string ShaderName = "Hidden/CRC3D3/FieldTweaks/Clouds";
+
+        /// <summary>実機確認用。パスを積んだ回数</summary>
+        internal static int EnqueueCount;
+
+        private static readonly int SunDirectionId = Shader.PropertyToID("_SunDirection");
+        private static readonly int MoonDirectionId = Shader.PropertyToID("_MoonDirection");
+        private static readonly int CloudTexId = Shader.PropertyToID("_CloudTex");
+        private static readonly int CloudColorId = Shader.PropertyToID("_CloudColor");
+        private static readonly int TopColorId = Shader.PropertyToID("_TopColor");
+        private static readonly int EquatorColorId = Shader.PropertyToID("_EquatorColor");
+        private static readonly int SunColorId = Shader.PropertyToID("_SunColor");
+        private static readonly int MoonColorId = Shader.PropertyToID("_MoonColor");
+
+        // 雲を照らす光源の高さ（向きの y）の下限
+        private const float MinLightHeight = 0.03f;
+
+        private readonly Settings _settings;
+        private Material _material;
+        private CloudLayerPass _pass;
+        private GameCloudHider _hider;
+        private CloudNoiseTextures _noise;
+        private bool _subscribed;
+        private bool _active;
+        private Exception _renderError;
+
+        /// <summary>
+        /// 雲の機能を作る。shader が null なら何もせず、ゲームの雲にも触らない。シェーダーの所有権は呼び出し元に残る
+        /// </summary>
+        public CloudLayerFeature(Settings settings, Shader shader)
+        {
+            _settings = settings;
+            if (shader == null)
+                return;
+            _material = new Material(shader) { hideFlags = HideFlags.HideAndDontSave };
+            _pass = new CloudLayerPass(_material, OnRenderError);
+            _hider = new GameCloudHider();
+            _noise = new CloudNoiseTextures();
+            RenderPipelineManager.beginCameraRendering += OnBeginCameraRendering;
+            _subscribed = true;
+        }
+
+        /// <summary>
+        /// 有効かどうかとスカイボックスに合わせて、ゲームの雲を隠すか戻す。毎フレーム Update から呼ぶ。
+        /// 描画中に例外が出ていたか、ノイズのテクスチャを作れない環境なら例外を投げる。呼び出し側は Dispose して機能を止めること
+        /// </summary>
+        public void Tick()
+        {
+            if (_renderError != null)
+                throw new InvalidOperationException("雲の描画で例外が出ました", _renderError);
+            if (_material == null)
+                return;
+
+            var skybox = RenderSettings.skybox;
+            if (!_settings.CloudsEnabled.Value || !HasCloud(skybox))
+            {
+                _active = false;
+                _hider.Restore();
+                return;
+            }
+            if (!_noise.Ensure(_material))
+            {
+                _active = false;
+                throw new NotSupportedException("この環境では雲のノイズの 3D テクスチャを作れません");
+            }
+            _hider.Hide(skybox);
+            _active = true;
+        }
+
+        /// <summary>
+        /// 購読を外し、ゲームの雲を戻して、テクスチャとマテリアルを破棄する。複数回呼び出してよい
+        /// </summary>
+        public void Dispose()
+        {
+            if (_subscribed)
+            {
+                RenderPipelineManager.beginCameraRendering -= OnBeginCameraRendering;
+                _subscribed = false;
+            }
+            _active = false;
+            _pass = null;
+            _hider?.Dispose();
+            _hider = null;
+            _noise?.Dispose();
+            _noise = null;
+            if (_material != null)
+            {
+                UnityEngine.Object.Destroy(_material);
+                _material = null;
+            }
+        }
+
+        private void OnBeginCameraRendering(ScriptableRenderContext context, Camera camera)
+        {
+            try
+            {
+                Enqueue(camera);
+            }
+            catch (Exception e)
+            {
+                // 例外を外へ出す形は採らない。描画のコールバックは Plugin.Update の try の外で走り、ゲームの雲を隠したまま雲が出なくなる
+                OnRenderError(e);
+            }
+        }
+
+        private void Enqueue(Camera camera)
+        {
+            if (!_active)
+                return;
+            if (camera != Camera.main || camera.clearFlags != CameraClearFlags.Skybox)
+                return;
+            var skybox = RenderSettings.skybox;
+            // Tick の後にスカイボックスが替わったフレームで描く形は採らない。ゲームの雲とこちらの雲が重なって出る
+            if (skybox == null || skybox != _hider.Target || !_noise.IsReady)
+                return;
+
+            var cameraData = camera.GetUniversalAdditionalCameraData();
+            var renderer = cameraData != null ? cameraData.scriptableRenderer : null;
+            if (renderer == null)
+                return;
+
+            var gameManager = GameMain.GameManager;
+            var cycle = gameManager != null ? gameManager.dayNightCycle : null;
+            var cloudyWeight = cycle != null ? cycle.cloudyWeight : 0f;
+
+            var sun = (Vector3)Shader.GetGlobalVector(SunDirectionId);
+            var light = CloudLight.Resolve(sun.y);
+            var direction = light.IsSun ? sun : (Vector3)Shader.GetGlobalVector(MoonDirectionId);
+            direction.y = Mathf.Max(direction.y, MinLightHeight);
+
+            _pass.Frame = new CloudLayerFrame
+            {
+                LightDirection = direction.normalized,
+                LightStrength = light.Strength,
+                IsSun = light.IsSun,
+                LightColor = skybox.GetColor(light.IsSun ? SunColorId : MoonColorId),
+                CloudColor = skybox.GetColor(CloudColorId),
+                TopColor = skybox.GetColor(TopColorId),
+                EquatorColor = skybox.GetColor(EquatorColorId),
+                Coverage = CloudCoverage.Resolve(_settings.CloudsCoverage.Value, cloudyWeight),
+            };
+            renderer.EnqueuePass(_pass);
+            EnqueueCount++;
+        }
+
+        private void OnRenderError(Exception error)
+        {
+            _active = false;
+            if (_renderError == null)
+                _renderError = error;
+        }
+
+        private static bool HasCloud(Material skybox)
+        {
+            return skybox != null && skybox.HasProperty(CloudTexId) && skybox.HasProperty(CloudColorId) &&
+                skybox.HasProperty(TopColorId) && skybox.HasProperty(EquatorColorId) &&
+                skybox.HasProperty(SunColorId) && skybox.HasProperty(MoonColorId);
+        }
+    }
+}

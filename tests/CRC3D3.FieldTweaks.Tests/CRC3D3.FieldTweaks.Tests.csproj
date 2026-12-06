@@ -28,6 +28,8 @@
     <Compile Include="../../src/Sky/NightSkyPresets.cs" Link="Linked/Sky/NightSkyPresets.cs" />
     <Compile Include="../../src/Sky/SkyGradientKeys.cs" Link="Linked/Sky/SkyGradientKeys.cs" />
     <Compile Include="../../src/Sky/StarVisibility.cs" Link="Linked/Sky/StarVisibility.cs" />
+    <Compile Include="../../src/Sky/CloudLight.cs" Link="Linked/Sky/CloudLight.cs" />
+    <Compile Include="../../src/Sky/CloudCoverage.cs" Link="Linked/Sky/CloudCoverage.cs" />
     <Compile Include="../../src/Lightmap/LightmapColorAdjust.cs" Link="Linked/Lightmap/LightmapColorAdjust.cs" />
   </ItemGroup>
 

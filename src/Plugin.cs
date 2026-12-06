@@ -31,6 +31,7 @@ namespace CRC3D3.FieldTweaks
         private SeaOverlayFeature _seaOverlay;
         private SkyGradientFeature _skyGradient;
         private StarFieldFeature _starField;
+        private CloudLayerFeature _cloudLayer;
         private TwilightSeaTintFeature _twilightSea;
         private LightmapColorFeature _lightmapColor;
         private NightLightmapTextureFeature _nightLightmapTexture;
@@ -77,6 +78,7 @@ namespace CRC3D3.FieldTweaks
             _seaOverlay = CreateSeaOverlay();
             _skyGradient = new SkyGradientFeature(_settings);
             _starField = CreateStarField();
+            _cloudLayer = CreateCloudLayer();
             _twilightSea = new TwilightSeaTintFeature(_settings);
             _lightmapColor = new LightmapColorFeature(_settings);
             _nightLightmapTexture = CreateNightLightmapTexture();
@@ -129,6 +131,16 @@ namespace CRC3D3.FieldTweaks
             {
                 Log.LogError($"空の色の書き換えで例外が出たため、書き換えを止めます: {e}");
                 DisposeSkyGradient();
+            }
+
+            try
+            {
+                _cloudLayer?.Tick();
+            }
+            catch (Exception e)
+            {
+                Log.LogError($"雲で例外が出たため、雲を止めてゲームの雲へ戻します: {e}");
+                DisposeCloudLayer();
             }
 
             try
@@ -267,6 +279,7 @@ namespace CRC3D3.FieldTweaks
                 Log.LogError($"星を解放できませんでした: {e}");
             }
             _starField = null;
+            DisposeCloudLayer();
             DisposeTwilightSea();
             DisposeLightmapColor();
             DisposeNightLightmapTexture();
@@ -329,6 +342,19 @@ namespace CRC3D3.FieldTweaks
             }
         }
 
+        private CloudLayerFeature CreateCloudLayer()
+        {
+            try
+            {
+                return new CloudLayerFeature(_settings, FindShaderOrLog(CloudLayerFeature.ShaderName, "雲"));
+            }
+            catch (Exception e)
+            {
+                Log.LogError($"雲を初期化できなかったため、ゲームの雲のまま動かします: {e}");
+                return null;
+            }
+        }
+
         private NightLightmapTextureFeature CreateNightLightmapTexture()
         {
             try
@@ -353,6 +379,19 @@ namespace CRC3D3.FieldTweaks
                 Log.LogError($"空の色の書き換えを解放できませんでした: {e}");
             }
             _skyGradient = null;
+        }
+
+        private void DisposeCloudLayer()
+        {
+            try
+            {
+                _cloudLayer?.Dispose();
+            }
+            catch (Exception e)
+            {
+                Log.LogError($"雲を解放できませんでした: {e}");
+            }
+            _cloudLayer = null;
         }
 
         private void DisposeTwilightSea()

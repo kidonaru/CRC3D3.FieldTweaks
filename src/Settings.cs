@@ -30,6 +30,8 @@ namespace CRC3D3.FieldTweaks
         public const float StarsDensityMax = 1f;
         public const float StarsColorSpreadDefault = 0.8f;
         public const float StarsColorSpreadMax = 1f;
+        public const float CloudsCoverageDefault = 0.37f;
+        public const float CloudsCoverageMax = 1f;
         public const float LightmapDaySaturationDefault = 1f;
         public const float LightmapSunsetSaturationDefault = 0.3f;
         public const float LightmapNightSaturationDefault = 0.3f;
@@ -74,6 +76,8 @@ namespace CRC3D3.FieldTweaks
         public readonly ConfigEntry<float> StarsBrightness;
         public readonly ConfigEntry<float> StarsDensity;
         public readonly ConfigEntry<float> StarsColorSpread;
+        public readonly ConfigEntry<bool> CloudsEnabled;
+        public readonly ConfigEntry<float> CloudsCoverage;
         public readonly ConfigEntry<bool> LightmapEnabled;
         public readonly ConfigEntry<float> LightmapDaySaturation;
         public readonly ConfigEntry<float> LightmapDayBrightness;
@@ -163,6 +167,11 @@ namespace CRC3D3.FieldTweaks
             StarsColorSpread = config.Bind("Stars", "ColorSpread", StarsColorSpreadDefault,
                 new ConfigDescription("星の色づきの強さ。0 で白だけ、大きいほど青い星と橙の星がはっきりします。",
                     new AcceptableValueRange<float>(0f, StarsColorSpreadMax)));
+            CloudsEnabled = config.Bind("Clouds", "Enabled", true,
+                "空の雲を、立体的に描く雲へ置き換えます。無効にするとゲームの雲へ戻します。");
+            CloudsCoverage = config.Bind("Clouds", "Coverage", CloudsCoverageDefault,
+                new ConfigDescription("雲の量。大きいほど空を覆います。曇りの日は、この値が小さくても雲が増えます。",
+                    new AcceptableValueRange<float>(0f, CloudsCoverageMax)));
             LightmapEnabled = config.Bind("Lightmap", "Enabled", true,
                 "昼・夕方・夜のライトマップの色を調整します。無効にすると元の色へ戻します。");
             LightmapDaySaturation = config.Bind("Lightmap", "DaySaturation", LightmapDaySaturationDefault,

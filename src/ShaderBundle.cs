@@ -7,7 +7,7 @@ namespace CRC3D3.FieldTweaks
     /// <summary>各機能で共有するシェーダーバンドルを所有する。</summary>
     internal sealed class ShaderBundle : IDisposable
     {
-        private const string FeatureNames = "かすめ角の影の補正・海面の波・夜のライトマップのテクスチャの彩度調整・星";
+        private const string FeatureNames = "かすめ角の影の補正・海面の波・夜のライトマップのテクスチャの彩度調整・星・雲";
 
         private AssetBundle _bundle;
 
