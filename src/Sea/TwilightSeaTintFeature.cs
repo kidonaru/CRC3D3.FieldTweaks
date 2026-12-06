@@ -5,7 +5,7 @@ using UnityEngine;
 namespace CRC3D3.FieldTweaks
 {
     /// <summary>
-    /// 昼と朝夕が混ざる間だけ、島の海の昼の色味とテクスチャの色を寄せ、水色と夕焼けの色が混ざって緑に濁るのを防ぐ
+    /// 朝夕の間だけ、島の海の昼の色味とテクスチャの色を寄せ、海が緑に濁るのを防ぐ
     /// </summary>
     internal sealed class TwilightSeaTintFeature : IDisposable
     {
@@ -16,7 +16,7 @@ namespace CRC3D3.FieldTweaks
         /// <summary>
         /// 海のテクスチャは青緑で、夕方の暖色の光と環境光が掛かると緑になる。緑を抑えて赤と青を残す掛け色
         /// </summary>
-        private static readonly Color AlbedoTint = new Color(1f, 0.7f, 1.25f, 1f);
+        private static readonly Color AlbedoTint = new Color(1.1f, 0.55f, 1.4f, 1f);
 
         private readonly Settings _settings;
         private readonly ScanSchedule _schedule = new ScanSchedule();
@@ -52,11 +52,10 @@ namespace CRC3D3.FieldTweaks
 
             var gameManager = GameMain.GameManager;
             var cycle = gameManager != null ? gameManager.dayNightCycle : null;
-            var day = cycle != null ? cycle.blendWeightDay : 1f;
             var sunrise = cycle != null ? cycle.blendWeightSunrise : 0f;
             var sunset = cycle != null ? cycle.blendWeightSunset : 0f;
             var dayTint = TwilightSeaMix.DayTint(sunrise, sunset);
-            var albedo = TwilightSeaMix.Albedo(day, sunrise, sunset);
+            var albedo = TwilightSeaMix.Albedo(sunrise, sunset);
             var tint = _settings.TwilightSeaColor.Value;
 
             foreach (var pair in _originals)
