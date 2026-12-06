@@ -178,7 +178,7 @@ namespace CRC3D3.FieldTweaks
             view.SetEnabled(_settings.NightSkyEnabled.Value);
             DrawNightSkyPresets(view);
             DrawNightSkyColor(view, "真上の色", "夜空の真上の色", _settings.NightSkyTopColor, "夜空の、真上の色");
-            DrawNightSkyColor(view, "地平の色", "夜空の地平の色", _settings.NightSkyHorizonColor, "夜空の、地平の色。地平より下の空にも使います");
+            DrawNightSkyColor(view, "地平の色", "夜空の地平の色", _settings.NightSkyHorizonColor, "夜空の、地平の色。地平より下の空と、フォグの夜の色にも使います");
             view.DrawSliderValue(new GUIView.SliderOption
             {
                 label = "強さ",

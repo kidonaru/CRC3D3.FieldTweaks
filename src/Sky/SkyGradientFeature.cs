@@ -6,7 +6,8 @@ using UnityEngine;
 namespace CRC3D3.FieldTweaks
 {
     /// <summary>
-    /// ゲームの昼夜の空のグラデーションを、夜の色と朝夕の中間キーで書き換え、設定が変わったら元へ戻して掛け直す
+    /// ゲームの昼夜の空のグラデーションを、夜の色と朝夕の中間キーで書き換え、設定が変わったら元へ戻して掛け直す。
+    /// フォグの夜の色も、夜の地平の色へ合わせる
     /// </summary>
     internal sealed class SkyGradientFeature : IDisposable
     {
@@ -62,6 +63,8 @@ namespace CRC3D3.FieldTweaks
                 Patch(data._SkyboxTopColor, nightTop, nightStrength, dayTop, dusk);
                 Patch(data._SkyboxEquatorColor, nightHorizon, nightStrength, dayHorizon, dusk);
                 Patch(data._SkyboxGroundColor, nightHorizon, nightStrength, dayHorizon, dusk);
+                // フォグの夜の色を元のままにする形は採らない。ほぼ黒へ沈む遠景と、書き換えた地平の空の色との間に硬い境目が出る
+                Patch(data._FogColor, nightHorizon, nightStrength, null, null);
             }
         }
 
