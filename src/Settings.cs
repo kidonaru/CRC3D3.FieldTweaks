@@ -151,14 +151,14 @@ namespace CRC3D3.FieldTweaks
             TwilightSeaColor = config.Bind("Twilight", "SeaColor", new Color(0.3f, 0.5f, 1f),
                 "朝夕の海の昼側の色味。昼と夕方が混ざるほど、海の昼の色味をこの色へ寄せます。");
             NightSkyEnabled = config.Bind("NightSky", "Enabled", true,
-                "夜の空の色を変えます。空を映す海の色と、遠景を霞ませるフォグの夜の色も変わります。無効にするとゲームの夜の色へ戻します。");
+                "夜の空の色を変えます。空を映す海の色も変わります。無効にするとゲームの夜の色へ戻します。");
             NightSkyStrength = config.Bind("NightSky", "Strength", NightSkyStrengthDefault,
                 new ConfigDescription("夜空の色の強さ。0 でゲームのまま、1 で設定の色になります。",
                     new AcceptableValueRange<float>(0f, NightSkyStrengthMax)));
             NightSkyTopColor = config.Bind("NightSky", "TopColor", SkyKeyColor.ToColor(NightSkyPresets.Default.Top),
                 "夜空の、真上の色。");
             NightSkyHorizonColor = config.Bind("NightSky", "HorizonColor", SkyKeyColor.ToColor(NightSkyPresets.Default.Horizon),
-                "夜空の、地平の色。地平より下の空と、フォグの夜の色にも使います。");
+                "夜空の、地平の色。地平より下の空にも使います。");
             StarsEnabled = config.Bind("Stars", "Enabled", true,
                 "夜空に星を描きます。暗くなりきってから現れ、雲の向こうと曇りの日には見えません。");
             StarsBrightness = config.Bind("Stars", "Brightness", StarsBrightnessDefault,
