@@ -25,6 +25,7 @@ namespace CRC3D3.FieldTweaks
         internal static ManualLogSource Log;
 
         private Settings _settings;
+        private readonly InvisibleWalls _invisibleWalls = new InvisibleWalls();
         private TextureReplacer _replacer;
         private ShaderBundle _shaderBundle;
         private GrazingShadowFadeFeature _grazingShadowFade;
@@ -104,6 +105,8 @@ namespace CRC3D3.FieldTweaks
         private void Update()
         {
             _replacer.Tick(Time.realtimeSinceStartup);
+            var player = _settings.PassThroughWalls.Value ? CrcMove.Controller.PlayerMoveController.Instance : null;
+            _invisibleWalls.Tick(player != null ? player.CharacterController : null);
 
             try
             {
@@ -198,6 +201,11 @@ namespace CRC3D3.FieldTweaks
             {
                 CloseWindowOnError(e);
             }
+        }
+
+        private void OnDisable()
+        {
+            _invisibleWalls.Restore();
         }
 
         private void OnDestroy()
@@ -437,6 +445,7 @@ namespace CRC3D3.FieldTweaks
 
         private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
+            _invisibleWalls.Restore();
             _replacer.RequestScan();
             _seaOverlay?.RequestScan();
             _twilightSea?.RequestScan();

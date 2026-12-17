@@ -118,10 +118,14 @@ namespace CRC3D3.FieldTweaks
         public readonly ConfigEntry<float> LightmapNightTextureSaturation;
         public readonly ConfigEntry<string> LightmapNightTextures;
 
+        public readonly ConfigEntry<bool> PassThroughWalls;
+
         private readonly ConfigFile _config;
 
         public Settings(ConfigFile config)
         {
+            PassThroughWalls = config.Bind("Movement", "PassThroughWalls", true,
+                "主人公だけが屋外の見えない壁を通り抜けられます。見える柵や壁の高さまでは衝突判定を残します。床のない場所では落下します。");
             Enabled = config.Bind("General", "Enabled", true, "テクスチャの差し替えを有効にします。無効にすると元のテクスチャへ戻します。");
             DisabledMaterials = config.Bind("General", "DisabledMaterials", "",
                 $"差し替えを止めるマテリアル名。複数あるときは {DisabledMaterialList.Separator} で区切ります。ウィンドウのチェックを外すとここに入ります。");

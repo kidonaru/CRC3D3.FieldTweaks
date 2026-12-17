@@ -59,9 +59,10 @@ namespace CRC3D3.FieldTweaks
             Sea,
             LightAndShadow,
             Texture,
+            Movement,
         }
 
-        private static readonly string[] TabTitles = { "空", "海", "光と影", "テクスチャ" };
+        private static readonly string[] TabTitles = { "空", "海", "光と影", "テクスチャ", "移動" };
 
         private readonly Plugin _plugin;
         private readonly Settings _settings;
@@ -199,6 +200,9 @@ namespace CRC3D3.FieldTweaks
                 case Tab.Texture:
                     DrawTextureTab(view);
                     break;
+                case Tab.Movement:
+                    DrawMovementTab(view);
+                    break;
             }
 
             // 無効のまま次のフレームへ持ち越す形は採らない。スクロールバーまで操作できなくなる
@@ -211,6 +215,14 @@ namespace CRC3D3.FieldTweaks
             DrawTimeDebug(view);
             view.SetEnabled(true);
             DrawCloudTimeDebug(view);
+        }
+
+        private void DrawMovementTab(GUIView view)
+        {
+            view.DrawToggle("屋外の見えない壁を通り抜ける", _settings.PassThroughWalls.Value, -1, RowHeight,
+                value => _settings.PassThroughWalls.Value = value);
+            view.DrawLabel("見える柵や壁の高さまでは衝突判定を残します。", -1, RowHeight);
+            view.DrawLabel("主人公のみ。床のない場所では落下します。", -1, RowHeight, textColor: Color.yellow);
         }
 
         private void SelectTab(Tab tab)
