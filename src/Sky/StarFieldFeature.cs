@@ -28,7 +28,7 @@ namespace CRC3D3.FieldTweaks
         private readonly Settings _settings;
         private Material _material;
         private StarFieldPass _pass;
-        private bool _subscribed;
+        private LateBeginCameraRendering _subscription;
 
         /// <summary>
         /// 星の機能を作る。shader が null なら何も積まず、ログも出さない。シェーダーの所有権は呼び出し元に残る
@@ -40,8 +40,7 @@ namespace CRC3D3.FieldTweaks
                 return;
             _material = new Material(shader) { hideFlags = HideFlags.HideAndDontSave };
             _pass = new StarFieldPass(_material);
-            RenderPipelineManager.beginCameraRendering += OnBeginCameraRendering;
-            _subscribed = true;
+            _subscription = new LateBeginCameraRendering(OnBeginCameraRendering);
         }
 
         /// <summary>
@@ -49,11 +48,8 @@ namespace CRC3D3.FieldTweaks
         /// </summary>
         public void Dispose()
         {
-            if (_subscribed)
-            {
-                RenderPipelineManager.beginCameraRendering -= OnBeginCameraRendering;
-                _subscribed = false;
-            }
+            _subscription?.Dispose();
+            _subscription = null;
             _pass = null;
             if (_material != null)
             {

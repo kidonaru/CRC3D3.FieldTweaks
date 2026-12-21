@@ -19,7 +19,7 @@ namespace CRC3D3.FieldTweaks
         private Material _material;
         private GrazingShadowFadePass _pass;
         private bool _shaderReady;
-        private bool _subscribed;
+        private LateBeginCameraRendering _subscription;
 
         /// <summary>
         /// 補正機能を作る。shader が null なら何も積まず、ログも出さない。シェーダーの所有権は呼び出し元に残る
@@ -32,8 +32,7 @@ namespace CRC3D3.FieldTweaks
             _material = new Material(shader) { hideFlags = HideFlags.HideAndDontSave };
             _pass = new GrazingShadowFadePass(_material);
             _shaderReady = true;
-            RenderPipelineManager.beginCameraRendering += OnBeginCameraRendering;
-            _subscribed = true;
+            _subscription = new LateBeginCameraRendering(OnBeginCameraRendering);
         }
 
         /// <summary>
@@ -41,11 +40,8 @@ namespace CRC3D3.FieldTweaks
         /// </summary>
         public void Dispose()
         {
-            if (_subscribed)
-            {
-                RenderPipelineManager.beginCameraRendering -= OnBeginCameraRendering;
-                _subscribed = false;
-            }
+            _subscription?.Dispose();
+            _subscription = null;
             _shaderReady = false;
             _pass = null;
             if (_material != null)

@@ -35,7 +35,7 @@ namespace CRC3D3.FieldTweaks
         private CloudLayerPass _pass;
         private GameCloudHider _hider;
         private CloudNoiseTextures _noise;
-        private bool _subscribed;
+        private LateBeginCameraRendering _subscription;
         private bool _active;
         private Exception _renderError;
 
@@ -51,8 +51,7 @@ namespace CRC3D3.FieldTweaks
             _pass = new CloudLayerPass(_material, OnRenderError);
             _hider = new GameCloudHider();
             _noise = new CloudNoiseTextures();
-            RenderPipelineManager.beginCameraRendering += OnBeginCameraRendering;
-            _subscribed = true;
+            _subscription = new LateBeginCameraRendering(OnBeginCameraRendering);
         }
 
         /// <summary>
@@ -87,11 +86,8 @@ namespace CRC3D3.FieldTweaks
         /// </summary>
         public void Dispose()
         {
-            if (_subscribed)
-            {
-                RenderPipelineManager.beginCameraRendering -= OnBeginCameraRendering;
-                _subscribed = false;
-            }
+            _subscription?.Dispose();
+            _subscription = null;
             _active = false;
             _pass = null;
             _hider?.Dispose();
