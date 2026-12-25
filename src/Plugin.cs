@@ -356,7 +356,9 @@ namespace CRC3D3.FieldTweaks
         {
             try
             {
-                return new CloudLayerFeature(_settings, FindShaderOrLog(CloudLayerFeature.ShaderName, "雲"));
+                return new CloudLayerFeature(_settings,
+                    FindShaderOrLog(CloudLayerFeature.ShaderName, "雲"),
+                    FindShaderOrLog(CloudLayerFeature.AnimeShaderName, "雲"));
             }
             catch (Exception e)
             {

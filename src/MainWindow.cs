@@ -319,6 +319,9 @@ namespace CRC3D3.FieldTweaks
             view.DrawToggle("立体的な雲を描く", _settings.CloudsEnabled.Value, -1, RowHeight,
                 value => _settings.CloudsEnabled.Value = value);
             view.SetEnabled(_settings.CloudsEnabled.Value);
+            view.DrawToggle("アニメ調にする", _settings.CloudsAnimeStyle.Value, -1, RowHeight,
+                value => _settings.CloudsAnimeStyle.Value = value,
+                "雲の輪郭をくっきりさせ、陰影に段を付けます。切ると輪郭のやわらかい雲になります");
             view.DrawSliderValue(new GUIView.SliderOption
             {
                 label = "量",

@@ -22,18 +22,20 @@ namespace CRC3D3.FieldTweaks
 
         private RenderTexture _shape;
         private RenderTexture _detail;
+        private Shader _bakedShader;
 
         /// <summary>2 枚とも焼き終えていて、まだ GPU 上にある</summary>
         public bool IsReady => _shape != null && _shape.IsCreated() && _detail != null && _detail.IsCreated();
 
         /// <summary>
-        /// 使えるテクスチャが無ければ焼き直し、material へ設定する。使えるなら真を返す。
+        /// 使えるテクスチャが無いか、焼いたときと material のシェーダーが違えば焼き直し、material へ設定する。使えるなら真を返す。
         /// この環境で 3D の RenderTexture を作れなければ偽を返す。描画中ではなく Update から呼ぶこと。
         /// 焼く途中の例外はそのまま外へ出し、作りかけは破棄する
         /// </summary>
         public bool Ensure(Material material)
         {
-            if (IsReady)
+            var shader = material.shader;
+            if (IsReady && _bakedShader == shader)
                 return true;
             Release();
 
@@ -76,6 +78,7 @@ namespace CRC3D3.FieldTweaks
 
             _shape = shape;
             _detail = detail;
+            _bakedShader = shader;
             material.SetTexture(ShapeTexId, _shape);
             material.SetTexture(DetailTexId, _detail);
             return true;

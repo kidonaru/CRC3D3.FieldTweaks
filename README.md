@@ -8,7 +8,7 @@ CRC 3D 3 のフィールドの見た目や移動を調整する BepInEx プラ�
 - 朝夕の空と海が緑に濁らないよう、夕焼けの橙と昼の水色の間、夜の紺と夕焼けの黄色の間に色を足す
 - 昼・夕方・夜の空の、真上と地平の色を変えられる。既定は、昼の地平がゲームより淡い水色、夜空がゲームより明るい紺で、夕方はゲームと同じ色。空を映す海の色も一緒に変わる。曇りの日の地平は灰色のまま残す
 - 夜空に星を描く。暗くなりきってから現れ、雲の向こうと曇りの日には見えない。星は白のほかに青と橙へ色づき、色づきの強さを変えられる
-- 空のテクスチャの雲を、輪郭がくっきりして陰影に段が付く、アニメ調の厚みのある雲へ置き換える。雲は風で流れ、太陽や月の光で陰影が付く。雲の量を変えられ、曇りの日は雲が増える。夜の雲は彩度を下げて、青みを抑えられる
+- 空のテクスチャの雲を、輪郭がくっきりして陰影に段が付く、アニメ調の厚みのある雲へ置き換える。雲は風で流れ、太陽や月の光で陰影が付く。アニメ調を切って、輪郭のやわらかい雲にもできる。雲の量を変えられ、曇りの日は雲が増える。夜の雲は彩度を下げて、青みを抑えられる
 - フィールドのライトマップの色の彩度と明るさを、昼・夕方・夜（深夜を含む）で別々に調整する。夜は窓の灯りなどの暖色を変えず、青みがかった色だけの彩度を変える。夜の観覧車の青みも、夜用に焼かれたライトマップのテクスチャの彩度で抑える
 
 ## 導入と使い方
@@ -38,7 +38,7 @@ CRC 3D 3 のフィールドの見た目や移動を調整する BepInEx プラ�
 - ビルド: `dotnet build -p:GameDir="D:\CRC 3D 3"`（ゲーム本体の DLL を参照するので、`GameDir` か環境変数 `GAME_DIR` が要る）
 - テスト: `dotnet test tests/CRC3D3.FieldTweaks.Tests`
 - 配備: `dotnet build -p:GameDir="D:\CRC 3D 3" -p:Deploy=true`（DLL・`textures\*.png`・`assets\Shaders\*` を `BepInEx\plugins\CRC3D3.FieldTweaks\` へコピーする。ゲームの起動中は DLL がロックされていて失敗する）
-- シェーダーのビルド: `powershell -File tools/build-shaders.ps1`。Unity 2022.3.62f2（ゲームと同じ版）をバッチモードで起動して、`unity/` のかすめ角の影の補正・海面の波（`CRC3D3/FieldTweaks/Sea`）・水平線のかすみ（`CRC3D3/FieldTweaks/SeaHaze`）・ライトマップの彩度調整（`Hidden/CRC3D3/FieldTweaks/LightmapSaturation`）・星（`Hidden/CRC3D3/FieldTweaks/Stars`）・雲（`Hidden/CRC3D3/FieldTweaks/Clouds`）のシェーダーを共有バンドル `crcfieldtweaks` にし、`assets/Shaders/` へ置く。Unity の場所は環境変数 `UNITY2022_EXE` で変えられる
+- シェーダーのビルド: `powershell -File tools/build-shaders.ps1`。Unity 2022.3.62f2（ゲームと同じ版）をバッチモードで起動して、`unity/` のかすめ角の影の補正・海面の波（`CRC3D3/FieldTweaks/Sea`）・水平線のかすみ（`CRC3D3/FieldTweaks/SeaHaze`）・ライトマップの彩度調整（`Hidden/CRC3D3/FieldTweaks/LightmapSaturation`）・星（`Hidden/CRC3D3/FieldTweaks/Stars`）・雲（`Hidden/CRC3D3/FieldTweaks/Clouds`）・アニメ調の雲（`Hidden/CRC3D3/FieldTweaks/AnimeClouds`）のシェーダーを共有バンドル `crcfieldtweaks` にし、`assets/Shaders/` へ置く。Unity の場所は環境変数 `UNITY2022_EXE` で変えられる
 - テクスチャの再生成: `python tools/gen_textures.py`（numpy と Pillow が要る）
 
 ### 同梱のテクスチャ

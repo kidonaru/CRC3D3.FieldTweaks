@@ -11,6 +11,7 @@ namespace CRC3D3.FieldTweaks
     internal sealed class CloudLayerFeature : IDisposable
     {
         internal const string ShaderName = "Hidden/CRC3D3/FieldTweaks/Clouds";
+        internal const string AnimeShaderName = "Hidden/CRC3D3/FieldTweaks/AnimeClouds";
 
         /// <summary>実機確認用。パスを積んだ回数</summary>
         internal static int EnqueueCount;
@@ -31,6 +32,8 @@ namespace CRC3D3.FieldTweaks
         private const float MinLightHeight = 0.03f;
 
         private readonly Settings _settings;
+        private readonly Shader _shader;
+        private readonly Shader _animeShader;
         private Material _material;
         private CloudLayerPass _pass;
         private GameCloudHider _hider;
@@ -40,12 +43,14 @@ namespace CRC3D3.FieldTweaks
         private Exception _renderError;
 
         /// <summary>
-        /// 雲の機能を作る。shader が null なら何もせず、ゲームの雲にも触らない。シェーダーの所有権は呼び出し元に残る
+        /// 雲の機能を作る。shader か animeShader が null なら何もせず、ゲームの雲にも触らない。シェーダーの所有権は呼び出し元に残る
         /// </summary>
-        public CloudLayerFeature(Settings settings, Shader shader)
+        public CloudLayerFeature(Settings settings, Shader shader, Shader animeShader)
         {
             _settings = settings;
-            if (shader == null)
+            _shader = shader;
+            _animeShader = animeShader;
+            if (shader == null || animeShader == null)
                 return;
             _material = new Material(shader) { hideFlags = HideFlags.HideAndDontSave };
             _pass = new CloudLayerPass(_material, OnRenderError);
@@ -72,6 +77,9 @@ namespace CRC3D3.FieldTweaks
                 _hider.Restore();
                 return;
             }
+            var shader = _settings.CloudsAnimeStyle.Value ? _animeShader : _shader;
+            if (_material.shader != shader)
+                _material.shader = shader;
             if (!_noise.Ensure(_material))
             {
                 _active = false;

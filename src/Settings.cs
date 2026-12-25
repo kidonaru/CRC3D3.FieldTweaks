@@ -106,6 +106,7 @@ namespace CRC3D3.FieldTweaks
         public readonly ConfigEntry<float> StarsDensity;
         public readonly ConfigEntry<float> StarsColorSpread;
         public readonly ConfigEntry<bool> CloudsEnabled;
+        public readonly ConfigEntry<bool> CloudsAnimeStyle;
         public readonly ConfigEntry<float> CloudsCoverage;
         public readonly ConfigEntry<float> CloudsNightSaturation;
         public readonly ConfigEntry<bool> LightmapEnabled;
@@ -223,6 +224,8 @@ namespace CRC3D3.FieldTweaks
                     new AcceptableValueRange<float>(0f, StarsColorSpreadMax)));
             CloudsEnabled = config.Bind("Clouds", "Enabled", true,
                 "空の雲を、立体的に描く雲へ置き換えます。無効にするとゲームの雲へ戻します。");
+            CloudsAnimeStyle = config.Bind("Clouds", "AnimeStyle", true,
+                "雲をアニメ調にし、輪郭をくっきりさせて陰影に段を付けます。無効にすると輪郭のやわらかい雲になります。");
             CloudsCoverage = config.Bind("Clouds", "Coverage", CloudsCoverageDefault,
                 new ConfigDescription("雲の量。大きいほど空を覆います。曇りの日は、この値が小さくても雲が増えます。",
                     new AcceptableValueRange<float>(0f, CloudsCoverageMax)));
