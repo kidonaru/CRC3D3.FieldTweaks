@@ -139,6 +139,10 @@ namespace CRC3D3.FieldTweaks
             var direction = light.IsSun ? sun : (Vector3)Shader.GetGlobalVector(MoonDirectionId);
             direction.y = Mathf.Max(direction.y, MinLightHeight);
 
+            // 真上の色をそのまま渡す形は採らない。ゲームは曇りでも真上の色を晴れの青のまま残すので、灰色の空の下で雲の影だけが青緑になる
+            var equatorColor = skybox.GetColor(EquatorColorId);
+            var visibleTopColor = Color.Lerp(skybox.GetColor(TopColorId), equatorColor, cloudyWeight);
+
             _pass.Frame = new CloudLayerFrame
             {
                 LightDirection = direction.normalized,
@@ -147,8 +151,8 @@ namespace CRC3D3.FieldTweaks
                 LightColor = skybox.GetColor(light.IsSun ? SunColorId : MoonColorId),
                 CloudColor = Desaturate(skybox.GetColor(CloudColorId),
                     CloudNightSaturation.Resolve(_settings.CloudsNightSaturation.Value, light)),
-                TopColor = skybox.GetColor(TopColorId),
-                EquatorColor = skybox.GetColor(EquatorColorId),
+                VisibleTopColor = visibleTopColor,
+                EquatorColor = equatorColor,
                 Coverage = CloudCoverage.Resolve(_settings.CloudsCoverage.Value, cloudyWeight),
                 Time = UnityEngine.Time.time + DebugTimeOffset,
             };

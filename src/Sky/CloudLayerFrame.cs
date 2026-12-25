@@ -22,8 +22,7 @@ namespace CRC3D3.FieldTweaks
         /// <summary>スカイボックスの雲の色</summary>
         public Color CloudColor;
 
-        /// <summary>スカイボックスの真上の色</summary>
-        public Color TopColor;
+        public Color VisibleTopColor;
 
         /// <summary>スカイボックスの地平の色</summary>
         public Color EquatorColor;

@@ -5,9 +5,6 @@ using UnityEngine.Rendering.Universal;
 
 namespace CRC3D3.FieldTweaks
 {
-    /// <summary>
-    /// 星の直後に、雲を縦横半分の解像度の一時 RT へ描き、空の画素へ重ねる URP のパス
-    /// </summary>
     internal sealed class CloudLayerPass : ScriptableRenderPass
     {
         private const string ProfilerTag = "FieldTweaks.Clouds";
@@ -21,7 +18,7 @@ namespace CRC3D3.FieldTweaks
         private static readonly int LightDirId = Shader.PropertyToID("_FieldTweaksCloudsLightDir");
         private static readonly int LightColorId = Shader.PropertyToID("_FieldTweaksCloudsLightColor");
         private static readonly int CloudColorId = Shader.PropertyToID("_FieldTweaksCloudsCloudColor");
-        private static readonly int TopColorId = Shader.PropertyToID("_FieldTweaksCloudsTopColor");
+        private static readonly int VisibleTopColorId = Shader.PropertyToID("_FieldTweaksCloudsVisibleTopColor");
         private static readonly int EquatorColorId = Shader.PropertyToID("_FieldTweaksCloudsEquatorColor");
         private static readonly int CoverageId = Shader.PropertyToID("_FieldTweaksCloudsCoverage");
         private static readonly int TimeId = Shader.PropertyToID("_FieldTweaksCloudsTime");
@@ -84,7 +81,7 @@ namespace CRC3D3.FieldTweaks
                     frame.LightDirection.x, frame.LightDirection.y, frame.LightDirection.z, frame.LightStrength));
                 cmd.SetGlobalColor(LightColorId, lightColor);
                 cmd.SetGlobalColor(CloudColorId, frame.CloudColor);
-                cmd.SetGlobalColor(TopColorId, frame.TopColor);
+                cmd.SetGlobalColor(VisibleTopColorId, frame.VisibleTopColor);
                 cmd.SetGlobalColor(EquatorColorId, frame.EquatorColor);
                 cmd.SetGlobalFloat(CoverageId, frame.Coverage);
                 cmd.SetGlobalFloat(TimeId, frame.Time);
