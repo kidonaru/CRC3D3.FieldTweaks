@@ -6,11 +6,8 @@ Shader "Hidden/CRC3D3/FieldTweaks/AnimeClouds"
         #pragma target 4.5
         #include "CloudsCommon.cginc"
 
-        // 雲の模様の細かさ。視点から雲の底までの高さを 1 とした座標に掛ける
         #define CLOUD_SCALE 2.2
-        // 雲の層の厚み (雲の底までの高さを 1 とする)
         #define SLAB_THICKNESS 0.9
-        // 雲の量が 0 と 1 のときの、ノイズのしきい値
         #define THRESHOLD_AT_NO_COVER 1.02
         #define THRESHOLD_AT_FULL_COVER 0.25
         #define TOP_THRESHOLD_RISE 0.30
@@ -27,7 +24,6 @@ Shader "Hidden/CRC3D3/FieldTweaks/AnimeClouds"
         #define NOISE_AXIS_X float2(0.8, 0.6)
         #define NOISE_AXIS_Z float2(-0.6, 0.8)
         #define NOISE_SHEAR float2(0.7, 0.45)
-        // 細部のノイズを焼くときに重ねる数
         #define DETAIL_OCTAVES 3
 
         #define EMPTY_INSIDENESS -1.0
@@ -112,7 +108,6 @@ Shader "Hidden/CRC3D3/FieldTweaks/AnimeClouds"
             return (h - 1.0) / SLAB_THICKNESS;
         }
 
-        // ノイズの座標。x と z が水平、y が高さ
         float3 NoisePos(float3 p)
         {
             float3 wind = WIND;
@@ -181,7 +176,6 @@ Shader "Hidden/CRC3D3/FieldTweaks/AnimeClouds"
         CloudSample March(v2f i)
         {
             float3 w = ViewDir(i);
-            // 地平より下でも歩む形は採らない。画面の大半が地面や海の構図で、使わない計算が走る
             [branch]
             if (HorizonAlpha(w.y) <= 0.0)
                 return MakeSample(EMPTY_INSIDENESS, EMPTY_LIGHT, 0.0);

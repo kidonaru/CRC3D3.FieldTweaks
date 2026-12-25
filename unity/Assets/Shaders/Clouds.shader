@@ -29,7 +29,6 @@ Shader "Hidden/CRC3D3/FieldTweaks/Clouds"
         // 細部を混ぜるときの、かたまりと細部の比
         #define DETAIL_MIX_SHAPE 0.55
         #define DETAIL_MIX_DETAIL 0.45
-        // 細部のノイズを読む座標の拡大
         #define DETAIL_FREQUENCY 3.1
         // 細部のノイズを焼くときに重ねる数
         #define DETAIL_OCTAVES 4
@@ -54,7 +53,6 @@ Shader "Hidden/CRC3D3/FieldTweaks/Clouds"
         // 影の色へ空の色を混ぜる割合と、影の暗さ
         #define SHADOW_SKY_MIX 0.35
         #define SHADOW_DARKNESS 0.95
-        // 光源を向いたときの縁の光の強さ
         #define RIM_STRENGTH 0.6
         // 太陽が低いときの影の色味
         #define DUSK_SHADOW_TINT float3(0.62, 0.62, 0.86)
