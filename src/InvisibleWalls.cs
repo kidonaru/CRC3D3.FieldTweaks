@@ -11,10 +11,14 @@ namespace CRC3D3.FieldTweaks
         private static readonly int BackgroundMask = LayerMask.GetMask("BackGround");
         private static readonly Regex WallName = new Regex(@"\AWallCube( \([0-9]+\))?\z");
         private static readonly Regex GroupName = new Regex(@"\Akabe[0-9]*( \([0-9]+\))?\z");
-        private readonly Collider[] nearby = new Collider[32];
+        private const float LookAheadSeconds = 0.1f;
+        private const float MaxLookAhead = 10f;
+        private readonly Collider[] nearby = new Collider[64];
         private readonly List<BoxCollider> ignored = new List<BoxCollider>();
         private readonly WallGeometry geometry = new WallGeometry();
         private CharacterController player;
+        private Vector3 lastCenter;
+        private float lastDeltaTime = 1f;
 
         internal void Tick(CharacterController current)
         {
@@ -29,9 +33,11 @@ namespace CRC3D3.FieldTweaks
             {
                 Restore();
                 player = current;
+                lastCenter = player.bounds.center;
             }
 
-            int count = Physics.OverlapSphereNonAlloc(player.bounds.center, player.height, nearby,
+            var center = player.bounds.center;
+            int count = Physics.OverlapCapsuleNonAlloc(center, center + PredictMovementUntilNextCheck(center), player.height, nearby,
                 BackgroundMask, QueryTriggerInteraction.Ignore);
             for (int i = ignored.Count - 1; i >= 0; i--)
             {
@@ -62,6 +68,19 @@ namespace CRC3D3.FieldTweaks
                     ignored.Remove(wall);
             }
             Array.Clear(nearby, 0, count);
+        }
+
+        private Vector3 PredictMovementUntilNextCheck(Vector3 center)
+        {
+            float dt = Time.deltaTime;
+            if (dt <= 0f)
+                return Vector3.zero;
+
+            var velocity = (center - lastCenter) / Mathf.Min(dt, lastDeltaTime);
+            float longestInterval = Mathf.Max(LookAheadSeconds, dt);
+            lastCenter = center;
+            lastDeltaTime = dt;
+            return Vector3.ClampMagnitude(velocity * longestInterval, MaxLookAhead);
         }
 
         private bool IsPassageClear(BoxCollider wall)
